@@ -19,7 +19,7 @@ Dikembangkan oleh **Danar Mubarak** — [danar.id](https://danar.id).
 
 ## Persyaratan
 
-- WordPress 6.0 atau lebih baru
+- WordPress 6.0 atau lebih baru (diuji hingga 7.2)
 - PHP 7.4 atau lebih baru
 
 ## Instalasi

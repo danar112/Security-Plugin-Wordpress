@@ -89,14 +89,19 @@ class ALS_Protection {
 	 */
 	public static function human_left( $seconds ) {
 		$seconds = max( 1, (int) $seconds );
-		$hours   = (int) floor( $seconds / HOUR_IN_SECONDS );
-		$minutes = (int) ceil( ( $seconds % HOUR_IN_SECONDS ) / MINUTE_IN_SECONDS );
+		$total   = (int) ceil( $seconds / MINUTE_IN_SECONDS );
+		$hours   = (int) floor( $total / 60 );
+		$minutes = $total % 60;
+
+		if ( $hours > 0 && 0 === $minutes ) {
+			return sprintf( '%d jam', $hours );
+		}
 
 		if ( $hours > 0 ) {
 			return sprintf( '%d jam %d menit', $hours, $minutes );
 		}
 
-		return sprintf( '%d menit', max( 1, $minutes ) );
+		return sprintf( '%d menit', $minutes );
 	}
 
 	/**
@@ -260,14 +265,14 @@ class ALS_Protection {
 			return;
 		}
 
-		set_transient( 'als_notify_throttle', 1, HOUR_IN_SECONDS );
-
 		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$to   = get_option( 'admin_email' );
 
 		if ( ! is_email( $to ) ) {
 			return;
 		}
+
+		set_transient( 'als_notify_throttle', 1, HOUR_IN_SECONDS );
 
 		$subject = sprintf( '[%s] Login diblokir: %s', $site, $ip );
 		$body    = sprintf(

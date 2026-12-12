@@ -289,7 +289,7 @@ class ALS_Admin {
 
 		delete_transient( $key );
 
-		$class = 'error' === $notice['type'] ? 'notice-error' : 'notice-success';
+		$class = isset( $notice['type'] ) && 'error' === $notice['type'] ? 'notice-error' : 'notice-success';
 
 		printf(
 			'<div class="notice %s is-dismissible"><p>%s</p></div>',
@@ -313,7 +313,7 @@ class ALS_Admin {
 		switch ( $action ) {
 			case 'unblock':
 				$ip       = self::clean_ip( $data, 'ip' );
-				$username = isset( $data['username'] ) ? sanitize_user( wp_unslash( $data['username'] ), true ) : '';
+				$username = isset( $data['username'] ) && is_string( $data['username'] ) ? sanitize_user( wp_unslash( $data['username'] ), true ) : '';
 
 				if ( ! $ip ) {
 					return self::failure( 'Alamat IP tidak valid.' );
@@ -408,7 +408,7 @@ class ALS_Admin {
 			case 'settings_save':
 				$previous = ALS_Settings::all();
 				$enabled  = ! empty( $data['login_slug_enabled'] );
-				$slug     = isset( $data['login_slug'] ) ? trim( (string) wp_unslash( $data['login_slug'] ) ) : (string) $previous['login_slug'];
+				$slug     = isset( $data['login_slug'] ) && is_string( $data['login_slug'] ) ? trim( wp_unslash( $data['login_slug'] ) ) : (string) $previous['login_slug'];
 
 				if ( $enabled ) {
 					if ( '' === (string) get_option( 'permalink_structure' ) ) {
@@ -516,7 +516,11 @@ class ALS_Admin {
 	 * @return string Valid IP or empty string.
 	 */
 	private static function clean_ip( $data, $key ) {
-		$value = isset( $data[ $key ] ) ? trim( (string) wp_unslash( $data[ $key ] ) ) : '';
+		if ( ! isset( $data[ $key ] ) || ! is_string( $data[ $key ] ) ) {
+			return '';
+		}
+
+		$value = trim( wp_unslash( $data[ $key ] ) );
 
 		return filter_var( $value, FILTER_VALIDATE_IP ) ? $value : '';
 	}

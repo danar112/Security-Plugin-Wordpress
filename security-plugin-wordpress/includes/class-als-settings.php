@@ -108,7 +108,8 @@ class ALS_Settings {
 	 * @return int
 	 */
 	private static function integer( $input, $key, $min, $max, $current ) {
-		$value = isset( $input[ $key ] ) ? (int) $input[ $key ] : (int) $current[ $key ];
+		$fallback = isset( $current[ $key ] ) && is_scalar( $current[ $key ] ) ? (int) $current[ $key ] : (int) $min;
+		$value    = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? (int) $input[ $key ] : $fallback;
 
 		return max( $min, min( $max, $value ) );
 	}
@@ -122,8 +123,8 @@ class ALS_Settings {
 	 * @return string
 	 */
 	private static function text( $input, $key, $current ) {
-		if ( ! isset( $input[ $key ] ) ) {
-			return (string) $current[ $key ];
+		if ( ! isset( $input[ $key ] ) || ! is_string( $input[ $key ] ) ) {
+			return isset( $current[ $key ] ) && is_string( $current[ $key ] ) ? $current[ $key ] : '';
 		}
 
 		return sanitize_textarea_field( wp_unslash( $input[ $key ] ) );
@@ -137,8 +138,8 @@ class ALS_Settings {
 	 * @return string
 	 */
 	private static function login_slug( $input, $current ) {
-		if ( ! isset( $input['login_slug'] ) ) {
-			return isset( $current['login_slug'] ) ? (string) $current['login_slug'] : '';
+		if ( ! isset( $input['login_slug'] ) || ! is_string( $input['login_slug'] ) ) {
+			return isset( $current['login_slug'] ) && is_string( $current['login_slug'] ) ? $current['login_slug'] : '';
 		}
 
 		return ALS_Login_Slug::normalize( wp_unslash( $input['login_slug'] ) );

@@ -71,6 +71,9 @@ Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengatu
 * Tautan lama untuk reset kata sandi, pendaftaran, dan konfirmasi tetap diarahkan ke URL baru.
 * Validasi slug: hanya huruf kecil, angka, dan tanda hubung; menolak kata sistem dan bentrok dengan halaman/pos yang ada.
 * Perbaikan: layar login kustom tidak lagi menampilkan peringatan PHP di kolom nama pengguna, kelas `body` sudah benar, dan `action=checkemail` tanpa parameter dialihkan ke formulir login.
+* Perbaikan: sisa waktu blokir tidak lagi tampil sebagai "1 jam 60 menit".
+* Perbaikan: input formulir yang tidak valid (misalnya array) tidak lagi memicu peringatan PHP atau menimpa pengaturan yang tersimpan.
+* Perbaikan: notifikasi email hanya ditandai terkirim setelah alamat email admin terbukti valid.
 * Pengaturan URL login dicatat di log aktivitas.
 
 = 1.1.0 =

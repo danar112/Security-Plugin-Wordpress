@@ -123,7 +123,11 @@ class ALS_Login_Slug {
 	 * @return string
 	 */
 	public static function normalize( $slug ) {
-		$slug = strtolower( trim( (string) $slug ) );
+		if ( ! is_string( $slug ) ) {
+			return '';
+		}
+
+		$slug = strtolower( trim( $slug ) );
 		$slug = trim( $slug, '/' );
 
 		if ( '' === $slug ) {
@@ -145,7 +149,11 @@ class ALS_Login_Slug {
 	 * @return string Error message, or an empty string when valid.
 	 */
 	public static function validate_slug( $slug ) {
-		$slug = strtolower( trim( (string) $slug ) );
+		if ( ! is_string( $slug ) ) {
+			return 'URL login kustom tidak valid.';
+		}
+
+		$slug = strtolower( trim( $slug ) );
 
 		if ( '' === $slug ) {
 			return 'URL login kustom tidak boleh kosong.';
