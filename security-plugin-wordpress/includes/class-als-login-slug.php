@@ -389,7 +389,35 @@ class ALS_Login_Slug {
 	 * @return void
 	 */
 	private function serve_login() {
-		global $pagenow;
+		global $pagenow, $user_login, $error, $action, $interim_login;
+
+		/*
+		 * A bare action=checkemail request makes wp-login.php read
+		 * $_GET['checkemail'] without checking that it exists, which prints
+		 * two "Undefined array key" warnings above the page. WordPress only
+		 * links there with a value (confirm or registered), so send a bare
+		 * request back to the login form instead of rendering the warnings.
+		 */
+		$requested = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+
+		if ( 'checkemail' === $requested && empty( $_GET['checkemail'] ) ) {
+			wp_safe_redirect( home_url( self::slug() ), 302 );
+			exit;
+		}
+
+		/*
+		 * wp-login.php reads $user_login, $error, $action and $interim_login
+		 * from the global scope. The file runs inside this method, so the
+		 * variables have to be aliased first or PHP emits "Undefined
+		 * variable" warnings inside the username field and the autofocus
+		 * script, and login_header() loses the markup it derives from
+		 * $action and $interim_login (for example the login-action-* body
+		 * class).
+		 */
+		$user_login    = isset( $user_login ) && is_string( $user_login ) ? $user_login : '';
+		$error         = isset( $error ) ? $error : '';
+		$action        = isset( $action ) && is_string( $action ) ? $action : '';
+		$interim_login = isset( $interim_login ) ? $interim_login : false;
 
 		$pagenow = 'wp-login.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 

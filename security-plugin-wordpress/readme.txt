@@ -67,6 +67,7 @@ Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengatu
 * `wp-login.php` ditutup (404) untuk pengunjung anonim saat fitur aktif.
 * Tautan lama untuk reset kata sandi, pendaftaran, dan konfirmasi tetap diarahkan ke URL baru.
 * Validasi slug: hanya huruf kecil, angka, dan tanda hubung; menolak kata sistem dan bentrok dengan halaman/pos yang ada.
+* Perbaikan: layar login kustom tidak lagi menampilkan peringatan PHP di kolom nama pengguna, kelas `body` sudah benar, dan `action=checkemail` tanpa parameter dialihkan ke formulir login.
 * Pengaturan URL login dicatat di log aktivitas.
 
 = 1.1.0 =
