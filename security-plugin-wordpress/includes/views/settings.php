@@ -80,7 +80,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<span class="als-toggle__track" aria-hidden="true"></span>
 				<span class="als-toggle__text">Tutup <code>wp-login.php</code> untuk pengunjung</span>
 			</label>
-			<p class="als-help">Saat aktif, pengunjung yang membuka <code>wp-login.php</code> akan mendapat halaman 404. Admin yang sudah masuk tetap bisa membukanya.</p>
+			<p class="als-help">Saat aktif, pengunjung anonim yang membuka <code>wp-login.php</code>, <code>/admin</code>, <code>/dashboard</code>, <code>/login</code>, atau <code>/wp-admin</code> akan mendapat halaman 404. Admin yang sudah masuk tetap bisa membukanya.</p>
 		</div>
 
 		<?php

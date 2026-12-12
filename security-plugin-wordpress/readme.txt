@@ -48,6 +48,8 @@ Buka tab **IP Diblokir** lalu klik **Buka blokir**. Anda juga bisa menambahkan I
 
 Buka tab **Pengaturan**, aktifkan **URL login kustom**, lalu isi slug yang Anda inginkan (misalnya `pintu-belakang`). Simpan pengaturan. Formulir login, tautan reset kata sandi, dan email WordPress akan otomatis memakai URL baru. Fitur ini memerlukan permalink cantik.
 
+Saat fitur aktif, pengunjung anonim yang membuka `wp-login.php`, `/admin`, `/dashboard`, `/login`, atau `/wp-admin` akan mendapat halaman 404 supaya alamat login tidak mudah ditebak. Pengguna yang sudah masuk tetap bisa membuka halaman admin seperti biasa.
+
 = Apakah saya bisa terkunci karena lupa URL login? =
 
 Ya, jika Anda lupa slug-nya. Catat URL baru di tempat aman. Untuk memulihkan akses, nonaktifkan plugin sementara lewat FTP atau File Manager, lalu masuk melalui `wp-login.php`.
@@ -65,6 +67,7 @@ Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengatu
 = 1.2.0 =
 * Fitur baru: URL login kustom. Ganti `wp-login.php` dengan slug rahasia pilihan Anda.
 * `wp-login.php` ditutup (404) untuk pengunjung anonim saat fitur aktif.
+* Alias admin `/admin`, `/dashboard`, `/login`, dan `/wp-admin` juga 404 untuk pengunjung anonim agar slug tidak bocor; `/wp-admin/admin-ajax.php` dan `/wp-admin/admin-post.php` tetap terbuka.
 * Tautan lama untuk reset kata sandi, pendaftaran, dan konfirmasi tetap diarahkan ke URL baru.
 * Validasi slug: hanya huruf kecil, angka, dan tanda hubung; menolak kata sistem dan bentrok dengan halaman/pos yang ada.
 * Perbaikan: layar login kustom tidak lagi menampilkan peringatan PHP di kolom nama pengguna, kelas `body` sudah benar, dan `action=checkemail` tanpa parameter dialihkan ke formulir login.

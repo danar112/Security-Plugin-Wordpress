@@ -37,6 +37,23 @@ class ALS_Login_Slug {
 	const REDIRECT_ACTIONS = array( 'lostpassword', 'rp', 'resetpass', 'register', 'confirmaction' );
 
 	/**
+	 * Core admin aliases that WordPress redirects to wp-admin or the login
+	 * screen. They are hidden while the custom slug is active, otherwise they
+	 * would reveal the login URL to anyone who guesses them.
+	 *
+	 * @var string[]
+	 */
+	const HIDDEN_ADMIN_ALIASES = array( 'admin', 'dashboard', 'login' );
+
+	/**
+	 * Files inside wp-admin that must stay reachable without logging in,
+	 * because the front end posts to them directly.
+	 *
+	 * @var string[]
+	 */
+	const PUBLIC_ADMIN_FILES = array( 'admin-ajax.php', 'admin-post.php', 'load-scripts.php', 'load-styles.php' );
+
+	/**
 	 * Register the hooks.
 	 */
 	public function __construct() {
@@ -294,6 +311,11 @@ class ALS_Login_Slug {
 
 		if ( self::is_slug_request( $path ) ) {
 			$this->serve_login();
+			return;
+		}
+
+		if ( ! is_user_logged_in() && self::is_hidden_admin_path( $path ) ) {
+			$this->not_found();
 		}
 	}
 
@@ -339,19 +361,59 @@ class ALS_Login_Slug {
 	 * @return bool
 	 */
 	private static function is_slug_request( $path ) {
+		$relative = self::relative_path( $path );
+
+		return null !== $relative && $relative === self::slug();
+	}
+
+	/**
+	 * Whether an anonymous visitor is asking for an admin entry point that
+	 * must stay hidden while the custom slug is active.
+	 *
+	 * @param string $path Request path.
+	 * @return bool
+	 */
+	private static function is_hidden_admin_path( $path ) {
+		$relative = self::relative_path( $path );
+
+		if ( null === $relative ) {
+			return false;
+		}
+
+		$relative = strtolower( $relative );
+
+		if ( in_array( $relative, self::HIDDEN_ADMIN_ALIASES, true ) ) {
+			// Let a published page, post or term keep its own URL.
+			return '' === self::existing_content( $relative );
+		}
+
+		if ( 'wp-admin' !== $relative && 0 !== strpos( $relative, 'wp-admin/' ) ) {
+			return false;
+		}
+
+		return ! in_array( basename( $relative ), self::PUBLIC_ADMIN_FILES, true );
+	}
+
+	/**
+	 * Request path relative to the WordPress home path.
+	 *
+	 * @param string $path Request path.
+	 * @return string|null Null when the path is outside the home path.
+	 */
+	private static function relative_path( $path ) {
 		$relative = trim( $path, '/' );
 		$home     = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 		$home     = is_string( $home ) ? trim( $home, '/' ) : '';
 
-		if ( '' !== $home ) {
-			if ( $relative !== $home && 0 !== strpos( $relative, $home . '/' ) ) {
-				return false;
-			}
-
-			$relative = trim( substr( $relative, strlen( $home ) ), '/' );
+		if ( '' === $home ) {
+			return $relative;
 		}
 
-		return $relative === self::slug();
+		if ( $relative !== $home && 0 !== strpos( $relative, $home . '/' ) ) {
+			return null;
+		}
+
+		return trim( substr( $relative, strlen( $home ) ), '/' );
 	}
 
 	/**
