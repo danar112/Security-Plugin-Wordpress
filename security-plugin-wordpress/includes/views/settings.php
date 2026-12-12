@@ -1,0 +1,154 @@
+<?php
+/**
+ * Settings panel.
+ *
+ * @package SecurityPluginWordpress
+ *
+ * @var array $settings Current settings.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<div class="als-panel-head">
+	<div>
+		<h2>Pengaturan Proteksi</h2>
+		<p class="als-panel-sub">Sesuaikan seberapa ketat login dijaga. Perubahan berlaku segera setelah disimpan.</p>
+	</div>
+</div>
+
+<form class="als-settings" method="post" action="" data-als-form>
+	<?php ALS_Admin::form_fields( 'settings_save', 'settings' ); ?>
+
+	<section class="als-box">
+		<header class="als-box__head">
+			<div>
+				<h3>Batas Percobaan &amp; Lockout</h3>
+				<p class="als-box__sub">Semakin kecil angkanya, semakin ketat proteksi.</p>
+			</div>
+			<span class="als-badge als-badge--info">Inti proteksi</span>
+		</header>
+
+		<div class="als-field-grid">
+			<div class="als-field">
+				<label for="als-set-max">Maks. gagal per akun</label>
+				<input id="als-set-max" type="number" name="max_attempts" min="1" max="20" step="1" value="<?php echo esc_attr( (int) $settings['max_attempts'] ); ?>" required>
+				<p class="als-help">Jumlah percobaan salah untuk satu username dari satu IP sebelum akun dikunci.</p>
+			</div>
+
+			<div class="als-field">
+				<label for="als-set-ipmax">Maks. gagal per IP</label>
+				<input id="als-set-ipmax" type="number" name="ip_max_attempts" min="2" max="500" step="1" value="<?php echo esc_attr( (int) $settings['ip_max_attempts'] ); ?>" required>
+				<p class="als-help">Total percobaan salah dari satu IP, termasuk ke banyak username sekaligus.</p>
+			</div>
+
+			<div class="als-field">
+				<label for="als-set-window">Jendela waktu (menit)</label>
+				<input id="als-set-window" type="number" name="window_minutes" min="1" max="1440" step="1" value="<?php echo esc_attr( (int) $settings['window_minutes'] ); ?>" required>
+				<p class="als-help">Percobaan yang lebih lama dari ini tidak dihitung lagi.</p>
+			</div>
+
+			<div class="als-field">
+				<label for="als-set-lockout">Durasi lockout (menit)</label>
+				<input id="als-set-lockout" type="number" name="lockout_minutes" min="1" max="43200" step="1" value="<?php echo esc_attr( (int) $settings['lockout_minutes'] ); ?>" required>
+				<p class="als-help">Lama blokir setiap kali batas tercapai. 1440 menit = 1 hari.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="als-box">
+		<header class="als-box__head">
+			<div>
+				<h3>Notifikasi &amp; Penyimpanan</h3>
+				<p class="als-box__sub">Kendali atas email peringatan dan data historis.</p>
+			</div>
+		</header>
+
+		<div class="als-field-grid">
+			<div class="als-field">
+				<label for="als-set-retention">Retensi log (hari)</label>
+				<input id="als-set-retention" type="number" name="log_retention" min="1" max="365" step="1" value="<?php echo esc_attr( (int) $settings['log_retention'] ); ?>" required>
+				<p class="als-help">Log dan riwayat percobaan lebih lama dari ini dihapus otomatis setiap hari.</p>
+			</div>
+
+			<div class="als-field">
+				<span class="als-field__label">Email ke admin</span>
+				<label class="als-toggle" for="als-set-notify">
+					<input id="als-set-notify" type="checkbox" name="notify_admin" value="1" <?php checked( 1, (int) $settings['notify_admin'] ); ?>>
+					<span class="als-toggle__track" aria-hidden="true"></span>
+					<span class="als-toggle__text">Kirim email saat ada lockout baru</span>
+				</label>
+				<p class="als-help">Maksimal satu email per jam agar kotak masuk tidak dibanjiri.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="als-box">
+		<header class="als-box__head">
+			<div>
+				<h3>Pesan Blokir</h3>
+				<p class="als-box__sub">Ditampilkan pada formulir login saat akses ditolak.</p>
+			</div>
+		</header>
+
+		<div class="als-field">
+			<label for="als-set-message">Pesan untuk pengunjung</label>
+			<textarea id="als-set-message" name="blocked_message" rows="3" maxlength="300"><?php echo esc_textarea( $settings['blocked_message'] ); ?></textarea>
+			<p class="als-help">Sisa waktu blokir ditambahkan otomatis di belakang pesan ini.</p>
+		</div>
+	</section>
+
+	<div class="als-form-card__foot als-form-card__foot--sticky">
+		<button type="submit" class="als-btn als-btn--primary als-btn--large">
+			<span class="dashicons dashicons-saved" aria-hidden="true"></span> Simpan pengaturan
+		</button>
+	</div>
+</form>
+
+<div class="als-grid als-grid--info">
+	<section class="als-box">
+		<h3>Urutan pemeriksaan</h3>
+		<ol class="als-steps">
+			<li><strong>Whitelist</strong> — IP tepercaya langsung diizinkan.</li>
+			<li><strong>Blacklist</strong> — IP terlarang langsung ditolak.</li>
+			<li><strong>Lockout</strong> — blokir aktif menghentikan login lebih awal.</li>
+			<li><strong>Percobaan</strong> — kegagalan dihitung per akun dan per IP.</li>
+		</ol>
+	</section>
+
+	<section class="als-box">
+		<h3>Butuh bantuan?</h3>
+		<p class="als-help">Jika Anda terkunci di situs sendiri, akses melalui FTP lalu kosongkan tabel <code>wp_als_attempts</code>, atau tunggu durasi lockout berakhir.</p>
+		<p class="als-help">Semua waktu disimpan dalam UTC dan ditampilkan mengikuti zona waktu situs.</p>
+	</section>
+</div>
+
+<section class="als-box als-about">
+	<header class="als-box__head">
+		<div>
+			<h3>Tentang plugin</h3>
+			<p class="als-box__sub">Security Plugin WordPress melindungi formulir login dari percobaan brute force.</p>
+		</div>
+		<span class="als-badge als-badge--info">Versi <?php echo esc_html( ALS_VERSION ); ?></span>
+	</header>
+
+	<dl class="als-about__meta">
+		<div>
+			<dt>Pengembang</dt>
+			<dd>Danar Mubarak</dd>
+		</div>
+		<div>
+			<dt>Situs web</dt>
+			<dd><a href="https://danar.id" target="_blank" rel="noopener noreferrer">danar.id</a></dd>
+		</div>
+		<div>
+			<dt>Repositori</dt>
+			<dd><a href="https://github.com/danar112/Security-Plugin-Wordpress" target="_blank" rel="noopener noreferrer">github.com/danar112</a></dd>
+		</div>
+		<div>
+			<dt>Lisensi</dt>
+			<dd>GPL-2.0-or-later</dd>
+		</div>
+	</dl>
+</section>

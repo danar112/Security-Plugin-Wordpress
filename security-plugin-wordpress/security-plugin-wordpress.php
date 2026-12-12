@@ -1,0 +1,53 @@
+<?php
+/**
+ * Plugin Name:       Security Plugin WordPress
+ * Plugin URI:        https://github.com/danar112/Security-Plugin-Wordpress
+ * Description:       Perlindungan login berlapis: pembatas percobaan, lockout otomatis, blacklist &amp; whitelist IP, dan log aktivitas dengan dasbor yang rapi.
+ * Version:           1.1.0
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Author:            Danar Mubarak
+ * Author URI:        https://danar.id
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       security-plugin-wordpress
+ * Domain Path:       /languages
+ *
+ * @package SecurityPluginWordpress
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'ALS_VERSION', '1.1.0' );
+define( 'ALS_FILE', __FILE__ );
+define( 'ALS_DIR', plugin_dir_path( __FILE__ ) );
+define( 'ALS_URL', plugin_dir_url( __FILE__ ) );
+define( 'ALS_BASENAME', plugin_basename( __FILE__ ) );
+
+require_once ALS_DIR . 'includes/class-als-settings.php';
+require_once ALS_DIR . 'includes/class-als-db.php';
+require_once ALS_DIR . 'includes/class-als-protection.php';
+require_once ALS_DIR . 'includes/class-als-admin.php';
+require_once ALS_DIR . 'includes/class-als-ajax.php';
+
+register_activation_hook( __FILE__, array( 'ALS_DB', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'ALS_DB', 'deactivate' ) );
+
+/**
+ * Boot the plugin once every other plugin is loaded.
+ *
+ * @return void
+ */
+function als_bootstrap() {
+	ALS_DB::maybe_upgrade();
+
+	new ALS_Protection();
+
+	if ( is_admin() ) {
+		ALS_Admin::init();
+		ALS_Ajax::init();
+	}
+}
+add_action( 'plugins_loaded', 'als_bootstrap' );

@@ -1,0 +1,17 @@
+# Build artifacts
+*.zip
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs and caches
+*.log
+node_modules/
+vendor/
+
+# Local environment files
+.env
+.env.*
