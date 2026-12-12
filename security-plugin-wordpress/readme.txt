@@ -1,10 +1,10 @@
 === Security Plugin WordPress ===
 Contributors: danar112
-Tags: security, login, brute force, lockout, firewall
+Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,7 @@ Security Plugin WordPress melindungi formulir login WordPress dari percobaan bru
 * Log aktivitas dengan tingkat info, peringatan, dan kritis.
 * Pembersihan data lama otomatis setiap hari.
 * Notifikasi email ke admin saat terjadi lockout baru (opsional).
+* URL login kustom untuk mengganti `wp-login.php` dengan slug rahasia pilihan Anda.
 * Dasbor bahasa Indonesia dengan grafik tujuh hari, pencarian, filter, dan aksi AJAX.
 
 Pesan blokir tampil sebagai kesalahan login yang ramah pada formulir login, bukan halaman error.
@@ -43,6 +44,14 @@ Ya. Empat tabel dibuat saat aktivasi: `{prefix}als_attempts`, `{prefix}als_black
 
 Buka tab **IP Diblokir** lalu klik **Buka blokir**. Anda juga bisa menambahkan IP sendiri ke whitelist dari tab **Whitelist**.
 
+= Bagaimana cara mengganti URL login? =
+
+Buka tab **Pengaturan**, aktifkan **URL login kustom**, lalu isi slug yang Anda inginkan (misalnya `pintu-belakang`). Simpan pengaturan. Formulir login, tautan reset kata sandi, dan email WordPress akan otomatis memakai URL baru. Fitur ini memerlukan permalink cantik.
+
+= Apakah saya bisa terkunci karena lupa URL login? =
+
+Ya, jika Anda lupa slug-nya. Catat URL baru di tempat aman. Untuk memulihkan akses, nonaktifkan plugin sementara lewat FTP atau File Manager, lalu masuk melalui `wp-login.php`.
+
 = Apakah plugin mendukung situs di balik proxy atau CDN? =
 
 IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memakai proxy tepercaya, gunakan filter `als_client_ip` untuk mengembalikan alamat asli dari header proxy tersebut.
@@ -52,6 +61,13 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.2.0 =
+* Fitur baru: URL login kustom. Ganti `wp-login.php` dengan slug rahasia pilihan Anda.
+* `wp-login.php` ditutup (404) untuk pengunjung anonim saat fitur aktif.
+* Tautan lama untuk reset kata sandi, pendaftaran, dan konfirmasi tetap diarahkan ke URL baru.
+* Validasi slug: hanya huruf kecil, angka, dan tanda hubung; menolak kata sistem dan bentrok dengan halaman/pos yang ada.
+* Pengaturan URL login dicatat di log aktivitas.
 
 = 1.1.0 =
 * Nama plugin menjadi Security Plugin WordPress dengan folder `security-plugin-wordpress`.

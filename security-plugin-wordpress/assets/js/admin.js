@@ -16,6 +16,25 @@
 	var modalConfirm = modal ? modal.querySelector('[data-als-modal-confirm]') : null;
 	var pendingConfirm = null;
 	var searchTimer = null;
+	var slugInput = document.querySelector('[data-als-slug-input]');
+	var slugPreview = document.querySelector('[data-als-slug-preview]');
+
+	function updateSlugPreview() {
+		if (!slugInput || !slugPreview) {
+			return;
+		}
+
+		var base = slugPreview.getAttribute('data-als-slug-base') || '';
+		var value = slugInput.value.trim().toLowerCase().replace(/\s+/g, '-');
+		var url = base + value;
+
+		slugPreview.textContent = url;
+		slugPreview.setAttribute('href', url);
+	}
+
+	if (slugInput) {
+		slugInput.addEventListener('input', updateSlugPreview);
+	}
 
 	function panelEl(name) {
 		return document.querySelector('[data-als-panel="' + name + '"]');

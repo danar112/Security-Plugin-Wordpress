@@ -60,6 +60,49 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<section class="als-box">
 		<header class="als-box__head">
 			<div>
+				<h3>URL Login Kustom</h3>
+				<p class="als-box__sub">Sembunyikan <code>wp-login.php</code> dan gunakan alamat rahasia pilihan Anda.</p>
+			</div>
+			<span class="als-badge als-badge--info">Anti-bot</span>
+		</header>
+
+		<?php if ( '' === (string) get_option( 'permalink_structure' ) ) : ?>
+			<div class="als-callout">
+				<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+				<p>Fitur ini memerlukan <strong>permalink cantik</strong>. Aktifkan dulu di <a href="<?php echo esc_url( admin_url( 'options-permalink.php' ) ); ?>">Pengaturan &rsaquo; Permalink</a>, lalu kembali ke halaman ini.</p>
+			</div>
+		<?php endif; ?>
+
+		<div class="als-field">
+			<span class="als-field__label">Aktifkan URL login kustom</span>
+			<label class="als-toggle" for="als-set-slug-enabled">
+				<input id="als-set-slug-enabled" type="checkbox" name="login_slug_enabled" value="1" data-als-slug-toggle <?php checked( 1, (int) $settings['login_slug_enabled'] ); ?>>
+				<span class="als-toggle__track" aria-hidden="true"></span>
+				<span class="als-toggle__text">Tutup <code>wp-login.php</code> untuk pengunjung</span>
+			</label>
+			<p class="als-help">Saat aktif, pengunjung yang membuka <code>wp-login.php</code> akan mendapat halaman 404. Admin yang sudah masuk tetap bisa membukanya.</p>
+		</div>
+
+		<?php
+		$als_slug_url = '' !== (string) $settings['login_slug']
+			? home_url( $settings['login_slug'] )
+			: untrailingslashit( home_url() ) . '/';
+		?>
+		<div class="als-field">
+			<label for="als-set-slug">Slug URL login</label>
+			<div class="als-url-field">
+				<span class="als-url-field__prefix"><?php echo esc_html( untrailingslashit( home_url() ) . '/' ); ?></span>
+				<input id="als-set-slug" type="text" name="login_slug" value="<?php echo esc_attr( $settings['login_slug'] ); ?>" placeholder="pintu-belakang" pattern="[a-z0-9-]+" minlength="3" maxlength="60" autocomplete="off" spellcheck="false" data-als-slug-input>
+			</div>
+			<p class="als-help">Huruf kecil, angka, dan tanda hubung. Minimal 3 karakter, tanpa spasi.</p>
+			<p class="als-slug-preview">URL login <?php echo ALS_Login_Slug::enabled() ? 'aktif' : 'kustom'; ?>: <a href="<?php echo esc_url( $als_slug_url ); ?>" target="_blank" rel="noopener noreferrer" data-als-slug-preview data-als-slug-base="<?php echo esc_attr( untrailingslashit( home_url() ) . '/' ); ?>"><?php echo esc_html( $als_slug_url ); ?></a></p>
+			<p class="als-help">Simpan URL ini di tempat aman. Jika lupa, nonaktifkan plugin sementara lewat FTP atau File Manager, lalu masuk melalui <code>wp-login.php</code>.</p>
+		</div>
+	</section>
+
+	<section class="als-box">
+		<header class="als-box__head">
+			<div>
 				<h3>Notifikasi &amp; Penyimpanan</h3>
 				<p class="als-box__sub">Kendali atas email peringatan dan data historis.</p>
 			</div>

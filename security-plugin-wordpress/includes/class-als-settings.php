@@ -30,9 +30,11 @@ class ALS_Settings {
 			'ip_max_attempts' => 20,
 			'window_minutes'  => 15,
 			'lockout_minutes' => 60,
-			'log_retention'   => 30,
-			'notify_admin'    => 0,
-			'blocked_message' => 'Terlalu banyak percobaan login. Akses Anda diblokir sementara.',
+			'log_retention'      => 30,
+			'notify_admin'       => 0,
+			'blocked_message'    => 'Terlalu banyak percobaan login. Akses Anda diblokir sementara.',
+			'login_slug_enabled' => 0,
+			'login_slug'         => '',
 		);
 	}
 
@@ -74,13 +76,15 @@ class ALS_Settings {
 		$input   = is_array( $input ) ? $input : array();
 
 		$clean = array(
-			'max_attempts'    => self::integer( $input, 'max_attempts', 1, 20, $current ),
-			'ip_max_attempts' => self::integer( $input, 'ip_max_attempts', 2, 500, $current ),
-			'window_minutes'  => self::integer( $input, 'window_minutes', 1, 1440, $current ),
-			'lockout_minutes' => self::integer( $input, 'lockout_minutes', 1, 43200, $current ),
-			'log_retention'   => self::integer( $input, 'log_retention', 1, 365, $current ),
-			'notify_admin'    => empty( $input['notify_admin'] ) ? 0 : 1,
-			'blocked_message' => self::text( $input, 'blocked_message', $current ),
+			'max_attempts'       => self::integer( $input, 'max_attempts', 1, 20, $current ),
+			'ip_max_attempts'    => self::integer( $input, 'ip_max_attempts', 2, 500, $current ),
+			'window_minutes'     => self::integer( $input, 'window_minutes', 1, 1440, $current ),
+			'lockout_minutes'    => self::integer( $input, 'lockout_minutes', 1, 43200, $current ),
+			'log_retention'      => self::integer( $input, 'log_retention', 1, 365, $current ),
+			'notify_admin'       => empty( $input['notify_admin'] ) ? 0 : 1,
+			'blocked_message'    => self::text( $input, 'blocked_message', $current ),
+			'login_slug_enabled' => empty( $input['login_slug_enabled'] ) ? 0 : 1,
+			'login_slug'         => self::login_slug( $input, $current ),
 		);
 
 		if ( '' === $clean['blocked_message'] ) {
@@ -123,5 +127,20 @@ class ALS_Settings {
 		}
 
 		return sanitize_textarea_field( wp_unslash( $input[ $key ] ) );
+	}
+
+	/**
+	 * Read and normalise the custom login slug.
+	 *
+	 * @param array $input   Raw input.
+	 * @param array $current Existing settings used as fallback.
+	 * @return string
+	 */
+	private static function login_slug( $input, $current ) {
+		if ( ! isset( $input['login_slug'] ) ) {
+			return isset( $current['login_slug'] ) ? (string) $current['login_slug'] : '';
+		}
+
+		return ALS_Login_Slug::normalize( wp_unslash( $input['login_slug'] ) );
 	}
 }

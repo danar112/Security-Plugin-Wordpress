@@ -406,7 +406,24 @@ class ALS_Admin {
 				return self::success( 'IP ' . $row->ip_address . ' dihapus dari whitelist.', array( 'whitelist', 'dashboard' ) );
 
 			case 'settings_save':
+				$previous = ALS_Settings::all();
+				$enabled  = ! empty( $data['login_slug_enabled'] );
+				$slug     = isset( $data['login_slug'] ) ? trim( (string) wp_unslash( $data['login_slug'] ) ) : (string) $previous['login_slug'];
+
+				if ( $enabled ) {
+					if ( '' === (string) get_option( 'permalink_structure' ) ) {
+						return self::failure( 'URL login kustom memerlukan permalink cantik. Aktifkan dulu di Pengaturan > Permalink.' );
+					}
+
+					$slug_error = ALS_Login_Slug::validate_slug( $slug );
+
+					if ( '' !== $slug_error ) {
+						return self::failure( $slug_error );
+					}
+				}
+
 				$saved = ALS_Settings::save( $data );
+
 				ALS_DB::log(
 					'settings_saved',
 					ALS_Protection::client_ip(),
@@ -421,7 +438,30 @@ class ALS_Admin {
 					'info'
 				);
 
-				return self::success( 'Pengaturan keamanan disimpan.', array( 'dashboard' ) );
+				$slug_changed = (int) $previous['login_slug_enabled'] !== (int) $saved['login_slug_enabled']
+					|| (string) $previous['login_slug'] !== (string) $saved['login_slug'];
+
+				if ( $slug_changed && '' !== (string) $saved['login_slug'] ) {
+					ALS_DB::log(
+						'login_slug_changed',
+						ALS_Protection::client_ip(),
+						self::actor(),
+						sprintf(
+							'URL login %s: /%s.',
+							$saved['login_slug_enabled'] ? 'diaktifkan' : 'dinonaktifkan',
+							(string) $saved['login_slug']
+						),
+						'warning'
+					);
+				}
+
+				$message = 'Pengaturan keamanan disimpan.';
+
+				if ( $saved['login_slug_enabled'] && '' !== (string) $saved['login_slug'] ) {
+					$message .= ' URL login baru: /' . $saved['login_slug'];
+				}
+
+				return self::success( $message, array( 'dashboard' ) );
 
 			case 'logs_clear':
 				$count = ALS_DB::clear_logs();
@@ -751,6 +791,7 @@ class ALS_Admin {
 			'whitelist_add'   => 'Masuk whitelist',
 			'whitelist_remove' => 'Keluar whitelist',
 			'settings_saved'  => 'Pengaturan disimpan',
+			'login_slug_changed' => 'URL login diubah',
 			'logs_cleared'    => 'Log dibersihkan',
 			'purge'           => 'Pembersihan data',
 			'plugin_activated' => 'Plugin diaktifkan',

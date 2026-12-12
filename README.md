@@ -13,6 +13,7 @@ Dikembangkan oleh **Danar Mubarak** — [danar.id](https://danar.id).
 - Log aktivitas dengan tingkat info, peringatan, dan kritis.
 - Pembersihan data lama otomatis setiap hari.
 - Notifikasi email ke admin saat terjadi lockout baru (opsional).
+- URL login kustom untuk mengganti `wp-login.php` dengan slug rahasia (perlu permalink cantik).
 - Dasbor dengan grafik tujuh hari, pencarian, filter status, dan aksi AJAX.
 - Pesan blokir tampil sebagai kesalahan login yang ramah, bukan halaman error.
 

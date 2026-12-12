@@ -1276,6 +1276,93 @@
 	line-height: 1.45;
 }
 
+/* ---------------------------------------------------- Custom login URL */
+
+.als-callout {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	margin: 0 0 16px;
+	border: 1px solid #fedf89;
+	border-radius: 10px;
+	background: var(--als-warning-soft);
+	color: var(--als-warning);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.als-callout .dashicons {
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+
+.als-callout p {
+	margin: 0;
+}
+
+.als-callout a {
+	color: inherit;
+	font-weight: 600;
+}
+
+.als-url-field {
+	display: flex;
+	align-items: stretch;
+	overflow: hidden;
+	border: 1px solid #d0d5dd;
+	border-radius: 9px;
+	background: #ffffff;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.als-url-field:focus-within {
+	border-color: var(--als-primary);
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.als-url-field__prefix {
+	display: flex;
+	align-items: center;
+	padding: 0 10px;
+	border-right: 1px solid #eaecf0;
+	background: #f9fafb;
+	color: var(--als-muted);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.als-wrap .als-field .als-url-field input[type="text"] {
+	min-height: 38px;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.als-wrap .als-field .als-url-field input[type="text"]:focus {
+	border: 0;
+	box-shadow: none;
+}
+
+.als-slug-preview {
+	color: var(--als-muted);
+	font-size: 12px;
+	line-height: 1.45;
+	word-break: break-word;
+}
+
+.als-slug-preview a {
+	color: var(--als-primary);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.als-slug-preview a:hover {
+	text-decoration: underline;
+}
+
 .als-settings {
 	display: flex;
 	flex-direction: column;
