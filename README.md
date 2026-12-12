@@ -2,7 +2,7 @@
 
 Plugin keamanan login untuk WordPress: pembatas percobaan, lockout otomatis, blacklist & whitelist IP, serta log aktivitas dengan dasbor berbahasa Indonesia.
 
-Dikembangkan oleh **Danar Mubarak** — [danar.id](https://danar.id).
+Dikembangkan oleh **Danar Mubarak** — danar.id.
 
 ## Fitur
 
