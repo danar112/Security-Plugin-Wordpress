@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,17 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.2.1 =
+* Perbaikan: pembersihan otomatis tidak lagi menghapus baris yang masih menopang blokir aktif ketika durasi lockout lebih panjang daripada retensi log.
+* Perbaikan: login yang berhasil kini dicatat dan ikut dihitung pada kartu "Percobaan Hari Ini" serta grafik tujuh hari; baris penanda lockout tidak lagi dihitung sebagai percobaan login.
+* Perbaikan: menambahkan IP ke whitelist sekaligus menghapus entri blacklist-nya, sehingga kedua daftar tidak lagi bertentangan. Perubahan ini dicatat di log aktivitas.
+* Perbaikan: cache blacklist dibersihkan setiap kali entri ditambah atau dihapus, jadi keputusan blokir dalam satu permintaan tetap akurat.
+* Perbaikan: jadwal pembersihan harian dipasang ulang otomatis bila hilang setelah migrasi atau pemulihan basis data.
+* Perbaikan: percobaan login tanpa nama pengguna tidak lagi membuat baris lockout yang tidak pernah berlaku.
+* Perbaikan: durasi blacklist manual dibatasi maksimal 10 tahun agar tanggal kedaluwarsa tidak meluap.
+* Perbaikan: pratinjau URL login di tab Pengaturan memakai aturan slug yang sama dengan server.
+* Perbaikan: kegagalan menyimpan entri blacklist kini dilaporkan sebagai pesan galat, bukan sukses palsu.
 
 = 1.2.0 =
 * Fitur baru: URL login kustom. Ganti `wp-login.php` dengan slug rahasia pilihan Anda.

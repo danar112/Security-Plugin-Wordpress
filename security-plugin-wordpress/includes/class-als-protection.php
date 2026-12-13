@@ -187,6 +187,17 @@ class ALS_Protection {
 			'warning'
 		);
 
+		/*
+		 * An account lock is only meaningful for a concrete username. An
+		 * empty value would store a lock that active_lock() can never match
+		 * and whose failure count covers every username on the IP.
+		 */
+		if ( '' === $username ) {
+			$this->maybe_block_ip( $ip, $settings, $window );
+
+			return;
+		}
+
 		// Per account, per IP.
 		$pair_attempts = ALS_DB::count_failures( $ip, $username, $window );
 
@@ -209,27 +220,41 @@ class ALS_Protection {
 		}
 
 		// Whole IP across every username.
-		$ip_attempts = ALS_DB::count_failures( $ip, null, $window );
-
-		if ( $ip_attempts >= (int) $settings['ip_max_attempts'] ) {
-			ALS_DB::create_lock( $ip, '', (int) $settings['lockout_minutes'], 'ip' );
-
-			ALS_DB::log(
-				'ip_blocked',
-				$ip,
-				'',
-				sprintf(
-					'IP diblokir selama %d menit setelah %d percobaan gagal.',
-					(int) $settings['lockout_minutes'],
-					$ip_attempts
-				),
-				'critical'
-			);
-		}
+		$this->maybe_block_ip( $ip, $settings, $window );
 	}
 
 	/**
-	 * Clear the counters after a successful login.
+	 * Create an IP-wide lock when the per-IP threshold is reached.
+	 *
+	 * @param string $ip       Client IP.
+	 * @param array  $settings Current settings.
+	 * @param int    $window   Rolling window in minutes.
+	 * @return void
+	 */
+	private function maybe_block_ip( $ip, $settings, $window ) {
+		$ip_attempts = ALS_DB::count_failures( $ip, null, $window );
+
+		if ( $ip_attempts < (int) $settings['ip_max_attempts'] ) {
+			return;
+		}
+
+		ALS_DB::create_lock( $ip, '', (int) $settings['lockout_minutes'], 'ip' );
+
+		ALS_DB::log(
+			'ip_blocked',
+			$ip,
+			'',
+			sprintf(
+				'IP diblokir selama %d menit setelah %d percobaan gagal.',
+				(int) $settings['lockout_minutes'],
+				$ip_attempts
+			),
+			'critical'
+		);
+	}
+
+	/**
+	 * Record the successful login and clear its failure counters.
 	 *
 	 * @param string  $user_login Username.
 	 * @param WP_User $user       User object.
@@ -244,6 +269,8 @@ class ALS_Protection {
 
 		$username = sanitize_user( (string) $user_login, true );
 
+		// Keep a history row so the dashboard can count successful logins.
+		ALS_DB::record_attempt( $ip, $username, 'success' );
 		ALS_DB::clear_failures( $ip, $username );
 		ALS_DB::log( 'login_success', $ip, $username, 'Login berhasil.', 'info' );
 	}

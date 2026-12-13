@@ -11,6 +11,7 @@ Dikembangkan oleh **Danar Mubarak** — danar.id.
 - Blacklist IP permanen atau sementara.
 - Whitelist IP yang selalu diizinkan (diperiksa paling awal).
 - Log aktivitas dengan tingkat info, peringatan, dan kritis.
+- Statistik harian dan grafik tujuh hari yang menghitung percobaan gagal maupun berhasil.
 - Pembersihan data lama otomatis setiap hari.
 - Notifikasi email ke admin saat terjadi lockout baru (opsional).
 - URL login kustom untuk mengganti `wp-login.php` dengan slug rahasia (perlu permalink cantik). Saat aktif, `wp-login.php`, `/admin`, `/dashboard`, `/login`, dan `/wp-admin` menjadi 404 untuk pengunjung anonim.
@@ -42,10 +43,16 @@ Dikembangkan oleh **Danar Mubarak** — danar.id.
 ```
 security-plugin-wordpress/   Kode plugin (isi ZIP distribusi)
 store-assets/                Ikon WordPress.org (SVG + PNG 128/256)
+CHANGELOG.md                 Riwayat perubahan tiap versi
 LICENSE                      GNU GPL v2
 ```
 
-Folder `store-assets/` tidak disertakan dalam ZIP plugin.
+Folder `store-assets/` dan `CHANGELOG.md` tidak disertakan dalam ZIP plugin.
+
+## Changelog
+
+Riwayat perubahan lengkap ada di [CHANGELOG.md](CHANGELOG.md). Versi terbaru:
+**1.2.1**.
 
 ## Catatan kompatibilitas
 

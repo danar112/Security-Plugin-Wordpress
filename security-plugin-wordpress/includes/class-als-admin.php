@@ -327,7 +327,7 @@ class ALS_Admin {
 			case 'blacklist_add':
 				$ip     = self::clean_ip( $data, 'ip' );
 				$reason = isset( $data['reason'] ) ? sanitize_textarea_field( wp_unslash( $data['reason'] ) ) : '';
-				$hours  = isset( $data['hours'] ) && '' !== $data['hours'] ? max( 0, (int) $data['hours'] ) : 0;
+				$hours  = isset( $data['hours'] ) && '' !== $data['hours'] ? min( 87600, max( 0, (int) $data['hours'] ) ) : 0;
 
 				if ( ! $ip ) {
 					return self::failure( 'Alamat IP tidak valid.' );
@@ -337,7 +337,10 @@ class ALS_Admin {
 					return self::failure( 'IP ' . $ip . ' ada di whitelist. Hapus dari whitelist terlebih dahulu.' );
 				}
 
-				ALS_DB::add_blacklist( $ip, $reason, $hours, self::actor() );
+				if ( ! ALS_DB::add_blacklist( $ip, $reason, $hours, self::actor() ) ) {
+					return self::failure( 'IP ' . $ip . ' gagal ditambahkan ke blacklist.' );
+				}
+
 				ALS_DB::log(
 					'blacklist_add',
 					$ip,
@@ -371,10 +374,19 @@ class ALS_Admin {
 					return self::failure( 'Alamat IP tidak valid.' );
 				}
 
+				$removed_blacklist = ALS_DB::is_blacklisted( $ip ) && ALS_DB::delete_blacklist_ip( $ip );
+
 				ALS_DB::add_whitelist( $ip, $label, self::actor() );
 				ALS_DB::log( 'whitelist_add', $ip, '', 'IP ditambahkan ke whitelist.', 'info' );
 
-				return self::success( 'IP ' . $ip . ' ditambahkan ke whitelist.', array( 'whitelist', 'dashboard' ) );
+				$message = 'IP ' . $ip . ' ditambahkan ke whitelist.';
+
+				if ( $removed_blacklist ) {
+					ALS_DB::log( 'blacklist_remove', $ip, '', 'Entri blacklist dihapus karena IP masuk whitelist.', 'info' );
+					$message .= ' Entri blacklist untuk IP ini juga dihapus.';
+				}
+
+				return self::success( $message, array( 'whitelist', 'blacklist', 'dashboard' ) );
 
 			case 'whitelist_me':
 				$ip = ALS_Protection::client_ip();
@@ -387,10 +399,19 @@ class ALS_Admin {
 					return self::success( 'IP Anda (' . $ip . ') sudah ada di whitelist.', array( 'whitelist' ) );
 				}
 
+				$removed_blacklist = ALS_DB::is_blacklisted( $ip ) && ALS_DB::delete_blacklist_ip( $ip );
+
 				ALS_DB::add_whitelist( $ip, 'Ditambahkan dari dasbor', self::actor() );
 				ALS_DB::log( 'whitelist_add', $ip, self::actor(), 'IP admin ditambahkan ke whitelist.', 'info' );
 
-				return self::success( 'IP Anda (' . $ip . ') ditambahkan ke whitelist.', array( 'whitelist', 'dashboard' ) );
+				$message = 'IP Anda (' . $ip . ') ditambahkan ke whitelist.';
+
+				if ( $removed_blacklist ) {
+					ALS_DB::log( 'blacklist_remove', $ip, self::actor(), 'Entri blacklist dihapus karena IP masuk whitelist.', 'info' );
+					$message .= ' Entri blacklist untuk IP Anda juga dihapus.';
+				}
+
+				return self::success( $message, array( 'whitelist', 'blacklist', 'dashboard' ) );
 
 			case 'whitelist_remove':
 				$id  = isset( $data['id'] ) ? (int) $data['id'] : 0;

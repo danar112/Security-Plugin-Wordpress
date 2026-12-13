@@ -1,0 +1,73 @@
+# Changelog
+
+Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
+[Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
+tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
+
+## [1.2.1]
+
+### Perbaikan
+
+- Pembersihan retensi tidak lagi menghapus baris yang masih menopang blokir
+  aktif. Sebelumnya, bila durasi lockout lebih panjang daripada retensi log,
+  blokir ikut terhapus sebelum waktunya.
+- Login yang berhasil kini dicatat di tabel percobaan dan ikut dihitung pada
+  kartu **Percobaan Hari Ini** serta grafik tujuh hari. Baris penanda lockout
+  tidak lagi dihitung sebagai percobaan login.
+- Menambahkan IP ke whitelist sekarang sekaligus menghapus entri blacklist
+  untuk IP tersebut, sehingga kedua daftar tidak lagi bertentangan. Perubahan
+  dicatat di log aktivitas.
+- Cache blacklist dibersihkan setiap kali entri ditambah atau dihapus.
+- Jadwal pembersihan harian dipasang ulang otomatis bila hilang setelah
+  migrasi atau pemulihan basis data.
+- Percobaan login tanpa nama pengguna tidak lagi membuat baris lockout yang
+  tidak pernah berlaku.
+- Durasi blacklist manual dibatasi maksimal 10 tahun agar tanggal kedaluwarsa
+  tidak meluap.
+- Pratinjau URL login di tab Pengaturan memakai aturan slug yang sama dengan
+  validasi server.
+- Kegagalan menyimpan entri blacklist kini dilaporkan sebagai pesan galat,
+  bukan sukses palsu.
+
+## [1.2.0]
+
+### Fitur
+
+- URL login kustom: `wp-login.php` diganti dengan slug rahasia pilihan sendiri.
+- Selama URL login kustom aktif, `wp-login.php`, `/admin`, `/dashboard`,
+  `/login`, dan `/wp-admin` mengembalikan 404 untuk pengunjung anonim.
+  `admin-ajax.php` dan `admin-post.php` tetap dapat diakses.
+- Tautan lama untuk reset kata sandi, pendaftaran, dan konfirmasi tetap
+  diarahkan ke URL baru.
+- Validasi slug: huruf kecil, angka, dan tanda hubung saja; menolak kata
+  sistem dan bentrok dengan halaman, pos, kategori, atau tag yang ada.
+- Pengaturan URL login dicatat di log aktivitas.
+
+### Perbaikan
+
+- Layar login kustom tidak lagi menampilkan peringatan PHP di kolom nama
+  pengguna dan kelas `body` kembali benar.
+- Permintaan `action=checkemail` tanpa parameter dialihkan ke formulir login.
+- Sisa waktu blokir tidak lagi tampil sebagai "1 jam 60 menit".
+- Input formulir yang tidak valid (misalnya array) tidak lagi memicu
+  peringatan PHP atau menimpa pengaturan yang tersimpan.
+- Notifikasi email hanya ditandai terkirim setelah alamat email admin valid.
+
+## [1.1.0]
+
+- Nama plugin menjadi Security Plugin WordPress dengan folder
+  `security-plugin-wordpress`.
+- Penulis dan tautan resmi: Danar Mubarak (https://danar.id).
+- Kredit pengembang di footer dasbor dan kartu Tentang di tab Pengaturan.
+- Ikon plugin SVG tersedia di folder `store-assets`.
+
+## [1.0.1]
+
+- Perbaikan kompatibilitas database: sisa waktu blokir dan daftar IP yang
+  diblokir dihitung di PHP, sehingga lockout tetap bekerja pada instalasi
+  dengan lapisan kompatibilitas SQLite (misalnya `WP_MySQL_On_SQLite`).
+
+## [1.0.0]
+
+- Rilis pertama: pembatas percobaan, lockout, blacklist, whitelist, log,
+  statistik, dan dasbor AJAX.

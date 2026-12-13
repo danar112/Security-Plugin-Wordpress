@@ -25,7 +25,13 @@
 		}
 
 		var base = slugPreview.getAttribute('data-als-slug-base') || '';
-		var value = slugInput.value.trim().toLowerCase().replace(/\s+/g, '-');
+		var value = slugInput.value
+			.trim()
+			.toLowerCase()
+			.replace(/\s+/g, '-')
+			.replace(/[^a-z0-9-]/g, '')
+			.replace(/-{2,}/g, '-')
+			.replace(/^-+|-+$/g, '');
 		var url = base + value;
 
 		slugPreview.textContent = url;

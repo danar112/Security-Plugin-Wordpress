@@ -133,11 +133,24 @@ class ALS_DB {
 			}
 		}
 
+		self::maybe_schedule_cleanup();
+
+		self::log( 'plugin_activated', '', '', 'Plugin diaktifkan.', 'info' );
+	}
+
+	/**
+	 * Make sure the daily maintenance job is scheduled.
+	 *
+	 * Activation normally registers it, but the cron entry can be lost after
+	 * a migration or a database restore. Repairing it on boot keeps the
+	 * cleanup working without requiring a deactivate/activate cycle.
+	 *
+	 * @return void
+	 */
+	public static function maybe_schedule_cleanup() {
 		if ( ! wp_next_scheduled( 'als_daily_cleanup' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'als_daily_cleanup' );
 		}
-
-		self::log( 'plugin_activated', '', '', 'Plugin diaktifkan.', 'info' );
 	}
 
 	/**
@@ -619,7 +632,11 @@ class ALS_DB {
 			);
 		}
 
-		return false !== $wpdb->query( $sql );
+		$result = $wpdb->query( $sql );
+
+		self::$blacklist_cache = array();
+
+		return false !== $result;
 	}
 
 	/**
@@ -631,7 +648,34 @@ class ALS_DB {
 	public static function delete_blacklist( $id ) {
 		global $wpdb;
 
-		return (bool) $wpdb->delete( self::table( 'blacklist' ), array( 'id' => (int) $id ), array( '%d' ) );
+		$result = $wpdb->delete( self::table( 'blacklist' ), array( 'id' => (int) $id ), array( '%d' ) );
+
+		self::$blacklist_cache = array();
+
+		return (bool) $result;
+	}
+
+	/**
+	 * Delete every blacklist row for one IP.
+	 *
+	 * Used when an IP is added to the whitelist, so the two lists can never
+	 * disagree about the same address.
+	 *
+	 * @param string $ip Client IP.
+	 * @return bool Whether a row was removed.
+	 */
+	public static function delete_blacklist_ip( $ip ) {
+		global $wpdb;
+
+		if ( '' === $ip ) {
+			return false;
+		}
+
+		$result = $wpdb->delete( self::table( 'blacklist' ), array( 'ip_address' => $ip ), array( '%s' ) );
+
+		self::$blacklist_cache = array();
+
+		return (bool) $result;
 	}
 
 	/**
@@ -996,7 +1040,7 @@ class ALS_DB {
 				$wpdb->prepare( "SELECT COUNT( DISTINCT ip_address ) FROM {$attempts} WHERE locked_until > %s AND status IN ( 'locked', 'blocked' )", $now )
 			),
 			'attempts_today' => (int) $wpdb->get_var(
-				$wpdb->prepare( "SELECT COUNT(*) FROM {$attempts} WHERE created_at >= %s", $day )
+				$wpdb->prepare( "SELECT COUNT(*) FROM {$attempts} WHERE status IN ( 'failed', 'success' ) AND created_at >= %s", $day )
 			),
 			'failed_today'   => (int) $wpdb->get_var(
 				$wpdb->prepare( "SELECT COUNT(*) FROM {$attempts} WHERE status = 'failed' AND created_at >= %s", $day )
@@ -1029,7 +1073,7 @@ class ALS_DB {
 				"SELECT DATE( created_at ) AS day, COUNT(*) AS total,
 					SUM( CASE WHEN status = 'failed' THEN 1 ELSE 0 END ) AS failed
 				FROM {$table}
-				WHERE created_at >= %s
+				WHERE created_at >= %s AND status IN ( 'failed', 'success' )
 				GROUP BY DATE( created_at )",
 				$since
 			)
@@ -1075,7 +1119,19 @@ class ALS_DB {
 		$now       = self::now();
 
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$logs} WHERE created_at < %s", $old ) );
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$attempts} WHERE created_at < %s", $old ) );
+
+		/*
+		 * Drop old history, but never a row that still backs an active lock.
+		 * The retention window can be shorter than the lockout duration, and
+		 * deleting the row would silently lift the block.
+		 */
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$attempts} WHERE created_at < %s AND ( locked_until IS NULL OR locked_until < %s )",
+				$old,
+				$now
+			)
+		);
 		$wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM {$attempts} WHERE locked_until IS NOT NULL AND locked_until < %s AND status IN ( 'locked', 'blocked' )",
