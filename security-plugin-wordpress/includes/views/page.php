@@ -50,17 +50,36 @@ $settings     = ALS_Settings::all();
 	</header>
 
 	<nav class="als-tabs" aria-label="Navigasi dasbor keamanan">
-		<?php foreach ( $als_tabs as $als_key => $als_meta ) : ?>
-			<a
-				class="als-tab<?php echo $tab === $als_key ? ' is-active' : ''; ?>"
-				href="<?php echo esc_url( ALS_Admin::tab_url( $als_key ) ); ?>"
-				data-als-tab="<?php echo esc_attr( $als_key ); ?>"
-				<?php echo $tab === $als_key ? 'aria-current="page"' : ''; ?>
-			>
-				<span class="dashicons <?php echo esc_attr( $als_meta['icon'] ); ?>" aria-hidden="true"></span>
-				<?php echo esc_html( $als_meta['label'] ); ?>
-			</a>
-		<?php endforeach; ?>
+		<?php
+		$group_labels = array(
+			'monitoring' => 'Monitoring',
+			'proteksi'   => 'Proteksi',
+			'konfigurasi'=> 'Konfigurasi',
+		);
+		$grouped = array();
+		foreach ( $als_tabs as $als_key => $als_meta ) {
+			$grouped[ $als_meta['group'] ][] = $als_key;
+		}
+		foreach ( $grouped as $group_key => $keys ) :
+			echo '<div class="als-group">';
+			echo '<h3 class="als-group__title">' . esc_html( $group_labels[ $group_key ] ) . '</h3>';
+			foreach ( $keys as $als_key ) :
+				$als_meta = $als_tabs[ $als_key ];
+				?>
+					<a
+						class="als-tab<?php echo $tab === $als_key ? ' is-active' : ''; ?>"
+						href="<?php echo esc_url( ALS_Admin::tab_url( $als_key ) ); ?>"
+						data-als-tab="<?php echo esc_attr( $als_key ); ?>"
+						<?php echo $tab === $als_key ? 'aria-current="page"' : ''; ?>
+					>
+						<span class="dashicons <?php echo esc_attr( $als_meta['icon'] ); ?>" aria-hidden="true"></span>
+						<?php echo esc_html( $als_meta['label'] ); ?>
+					</a>
+				<?php
+			endforeach;
+			echo '</div>';
+		endforeach;
+		?>
 	</nav>
 
 	<main class="als-panels">

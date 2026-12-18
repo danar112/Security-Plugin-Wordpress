@@ -4,6 +4,15 @@ Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
 tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
 
+## [1.6.0] - 2026-12-18
+
+### Fitur
+
+- Perbaiki esc_csv di class-als-db.php (static method)
+- Hapus filter admin_footer_text dan update_footer
+- Footer dasbor: 'Danar Mubarak' jadi teks biasa, 'danar.id' tetap link
+- Footer admin: mengganti teks default WordPress dengan Security Plugin WordPress · Dibuat oleh Danar Mubarak · danar.id
+
 ## [1.5.2] - 2026-12-18
 
 ### Perbaikan

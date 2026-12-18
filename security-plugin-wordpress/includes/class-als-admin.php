@@ -153,26 +153,32 @@ class ALS_Admin {
 			'dashboard' => array(
 				'label' => 'Ringkasan',
 				'icon'  => 'dashicons-chart-area',
+				'group' => 'monitoring',
 			),
 			'blocks'    => array(
 				'label' => 'IP Diblokir',
 				'icon'  => 'dashicons-shield',
+				'group' => 'proteksi',
 			),
 			'blacklist' => array(
 				'label' => 'Blacklist',
 				'icon'  => 'dashicons-dismiss',
+				'group' => 'proteksi',
 			),
 			'whitelist' => array(
 				'label' => 'Whitelist',
 				'icon'  => 'dashicons-yes-alt',
+				'group' => 'proteksi',
 			),
 			'logs'      => array(
 				'label' => 'Log Aktivitas',
 				'icon'  => 'dashicons-list-view',
+				'group' => 'monitoring',
 			),
 			'settings'  => array(
 				'label' => 'Pengaturan',
 				'icon'  => 'dashicons-admin-generic',
+				'group' => 'konfigurasi',
 			),
 		);
 	}
@@ -552,14 +558,14 @@ class ALS_Admin {
 				$csv   = 'event,severity,ip_address,city,country,username,message,created_at' . PHP_EOL;
 				$nl    = PHP_EOL;
 				foreach ( $rows as $row ) {
-					$csv .= '"' . esc_csv( $row->event ) . '",'
-						. '"' . esc_csv( $row->severity ) . '",'
-						. '"' . esc_csv( $row->ip_address ) . '",'
-						. '"' . esc_csv( $row->city ) . '",'
-						. '"' . esc_csv( $row->country ) . '",'
-						. '"' . esc_csv( $row->username ) . '",'
-						. '"' . esc_csv( $row->message ) . '",'
-						. '"' . esc_csv( $row->created_at ) . '"'
+					$csv .= '"' . ALS_DB::esc_csv( $row->event ) . '",'
+						. '"' . ALS_DB::esc_csv( $row->severity ) . '",'
+						. '"' . ALS_DB::esc_csv( $row->ip_address ) . '",'
+						. '"' . ALS_DB::esc_csv( $row->city ) . '",'
+						. '"' . ALS_DB::esc_csv( $row->country ) . '",'
+						. '"' . ALS_DB::esc_csv( $row->username ) . '",'
+						. '"' . ALS_DB::esc_csv( $row->message ) . '",'
+						. '"' . ALS_DB::esc_csv( $row->created_at ) . '"'
 						. $nl;
 				}
 

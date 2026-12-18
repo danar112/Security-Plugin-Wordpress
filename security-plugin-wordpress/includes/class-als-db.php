@@ -177,6 +177,20 @@ class ALS_DB {
 	}
 
 	/**
+	 * Escape value for CSV output.
+	 *
+	 * @param mixed $value Value to escape.
+	 * @return string
+	 */
+	public static function esc_csv( $value ) {
+		if ( null === $value ) {
+			return '';
+		}
+		$str = (string) $value;
+		return str_replace( '"', '""', $str );
+	}
+
+	/**
 	 * Install tables when the schema version changed.
 	 *
 	 * @return void

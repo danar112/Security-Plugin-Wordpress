@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,12 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.6.0 =
+* Fitur: Perbaiki esc_csv di class-als-db.php (static method)
+* Fitur: Hapus filter admin_footer_text dan update_footer
+* Fitur: Footer dasbor: 'Danar Mubarak' jadi teks biasa, 'danar.id' tetap link
+* Fitur: Footer admin: mengganti teks default WordPress dengan Security Plugin WordPress · Dibuat oleh Danar Mubarak · danar.id
 
 = 1.5.2 =
 * Perbaikan: Hapus 'Situs pengembang' dari plugin row meta, simpan 'Repositori GitHub'
