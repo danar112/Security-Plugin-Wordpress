@@ -54,6 +54,11 @@ class ALS_Ajax {
 			'panels'  => array(),
 		);
 
+		if ( isset( $result['export_data'] ) && isset( $result['export_filename'] ) ) {
+			$data['export_data']   = $result['export_data'];
+			$data['export_filename'] = $result['export_filename'];
+		}
+
 		foreach ( (array) $result['refresh'] as $panel ) {
 			if ( 'dashboard' === $panel ) {
 				continue;

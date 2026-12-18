@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,18 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.5.0 =
+* Fitur: Tambah ekspor log ke CSV/JSON via AJAX dengan download otomatis di dasbor
+* Fitur: Integrasi reCAPTCHA v2 pada formulir login (site key + secret key + verifikasi server-side)
+* Fitur: Geolokasi IP otomatis via ip-api.com (country/city) saat geo_lookup diaktifkan
+* Fitur: Notifikasi email admin saat login berhasil (notify_success_login dengan throttle)
+* Fitur: Webhook notifikasi (webhook_url) untuk kejadian kritis (login gagal/sukses, blokir, blacklist)
+* Fitur: Perlindungan domain (domain_allowed + allowed_domain) mencegah aktivasi di host salah
+* Fitur: Kunci plugin (plugin_lock_enabled) mencegah non-aktifan via UI
+* Fitur: Tambah kolom country/city di tabel logs untuk mendukung geolokasi
+* Fitur: Perbaiki verifikasi slug login dan penanganan error reCAPTCHA
+* Fitur: Update UI settings.php dengan field-field baru
 
 = 1.3.1 =
 * Perbaikan: Normalisasi slug sebelum pengecekan URL terpakai agar varian tanda hubung ganda tidak menabrak halaman yang sudah ada.

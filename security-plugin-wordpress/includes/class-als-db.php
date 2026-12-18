@@ -20,7 +20,7 @@ class ALS_DB {
 	/**
 	 * Schema version. Bump when the tables change.
 	 */
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.0.1';
 
 	/**
 	 * Option storing the installed schema version.
@@ -40,6 +40,13 @@ class ALS_DB {
 	 * @var array<string,bool>
 	 */
 	private static $blacklist_cache = array();
+
+	/**
+	 * Request level geolocation cache.
+	 *
+	 * @var array<string,array{country:string,city:string}>
+	 */
+	private static $geo_cache = array();
 
 	/**
 	 * Fully qualified table name.
@@ -237,6 +244,8 @@ class ALS_DB {
 			event varchar(50) NOT NULL DEFAULT '',
 			severity varchar(10) NOT NULL DEFAULT 'info',
 			ip_address varchar(45) NOT NULL DEFAULT '',
+			country varchar(2) NOT NULL DEFAULT '',
+			city varchar(100) NOT NULL DEFAULT '',
 			username varchar(191) NOT NULL DEFAULT '',
 			message text NULL,
 			created_at datetime NOT NULL DEFAULT '1970-01-01 00:00:00',
@@ -266,14 +275,23 @@ class ALS_DB {
 	 * @param string $username Username, may be empty.
 	 * @param string $message  Human readable description.
 	 * @param string $severity info|warning|critical.
+	 * @param string $country  Country code, optional.
+	 * @param string $city     City name, optional.
 	 * @return void
 	 */
-	public static function log( $event, $ip = '', $username = '', $message = '', $severity = 'info' ) {
+	public static function log( $event, $ip = '', $username = '', $message = '', $severity = 'info', $country = '', $city = '' ) {
 		global $wpdb;
 
 		$allowed   = array( 'info', 'warning', 'critical' );
 		$severity  = in_array( $severity, $allowed, true ) ? $severity : 'info';
 		$table     = self::table( 'logs' );
+
+		// Amankan lokasi IP ketika geolokasi diaktifkan dan belum disediakan.
+		if ( ALS_Settings::get( 'geo_lookup' ) && '' === $country && '' === $city && '' !== $ip ) {
+			$geo = self::geo_lookup( $ip );
+			$country = $geo['country'] ?? '';
+			$city    = $geo['city'] ?? '';
+		}
 
 		$wpdb->insert(
 			$table,
@@ -281,12 +299,55 @@ class ALS_DB {
 				'event'      => substr( (string) $event, 0, 50 ),
 				'severity'   => $severity,
 				'ip_address' => substr( (string) $ip, 0, 45 ),
+				'country'    => substr( (string) $country, 0, 2 ),
+				'city'       => substr( (string) $city, 0, 100 ),
 				'username'   => substr( (string) $username, 0, 191 ),
 				'message'    => (string) $message,
 				'created_at' => self::now(),
 			),
-			array( '%s', '%s', '%s', '%s', '%s', '%s' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
 		);
+	}
+
+	/**
+	 * Look up country and city for an IP via ip-api.com (request cached).
+	 *
+	 * @param string $ip Client IP.
+	 * @return array{country:string,city:string}
+	 */
+	public static function geo_lookup( $ip ) {
+		if ( '' === $ip ) {
+			return array( 'country' => '', 'city' => '' );
+		}
+
+		if ( array_key_exists( $ip, self::$geo_cache ) ) {
+			return self::$geo_cache[ $ip ];
+		}
+
+		$result = array( 'country' => '', 'city' => '' );
+
+		$response = wp_remote_get(
+			'http://ip-api.com/json/' . rawurlencode( $ip ),
+			array( 'timeout' => 3 )
+		);
+
+		if ( is_wp_error( $response ) ) {
+			self::$geo_cache[ $ip ] = $result;
+			return $result;
+		}
+
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( is_array( $data ) && 'success' === ( $data['status'] ?? '' ) ) {
+			$result = array(
+				'country' => isset( $data['countryCode'] ) ? sanitize_text_field( (string) $data['countryCode'] ) : '',
+				'city'    => isset( $data['city'] ) ? sanitize_text_field( (string) $data['city'] ) : '',
+			);
+		}
+
+		self::$geo_cache[ $ip ] = $result;
+
+		return $result;
 	}
 
 	/* ---------------------------------------------------------------------

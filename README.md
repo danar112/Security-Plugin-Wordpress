@@ -52,7 +52,7 @@ Folder `store-assets/` dan `CHANGELOG.md` tidak disertakan dalam ZIP plugin.
 ## Changelog
 
 Riwayat perubahan lengkap ada di [CHANGELOG.md](CHANGELOG.md). Versi terbaru:
-**1.3.1**.
+**1.5.0**.
 
 ## Catatan kompatibilitas
 

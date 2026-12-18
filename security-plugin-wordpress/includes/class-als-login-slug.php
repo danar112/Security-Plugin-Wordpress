@@ -60,6 +60,11 @@ class ALS_Login_Slug {
 		add_filter( 'site_url', array( $this, 'rewrite_url' ), 10, 4 );
 		add_filter( 'network_site_url', array( $this, 'rewrite_url' ), 10, 3 );
 		add_action( 'wp_loaded', array( $this, 'intercept' ), 1 );
+
+		// reCAPTCHA pada formulir login.
+		add_action( 'login_enqueue_scripts', array( $this, 'recaptcha_scripts' ) );
+		add_action( 'login_form', array( $this, 'recaptcha_widget' ) );
+		add_filter( 'authenticate', array( $this, 'verify_recaptcha' ), 10, 3 );
 	}
 
 	/**
@@ -140,6 +145,105 @@ class ALS_Login_Slug {
 		$slug = preg_replace( '/-{2,}/', '-', $slug );
 
 		return trim( (string) $slug, '-' );
+	}
+
+	/**
+	 * Load reCAPTCHA API on the login screen when enabled.
+	 *
+	 * @return void
+	 */
+	public function recaptcha_scripts() {
+		if ( ! ALS_Settings::get( 'recaptcha_enabled' ) ) {
+			return;
+		}
+
+		$key = ALS_Settings::get( 'recaptcha_key' );
+
+		if ( '' === $key ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'als-recaptcha',
+			'https://www.google.com/recaptcha/api.js',
+			array(),
+			ALS_VERSION,
+			true
+		);
+	}
+
+	/**
+	 * Render the reCAPTCHA widget on the login form.
+	 *
+	 * @return void
+	 */
+	public function recaptcha_widget() {
+		if ( ! ALS_Settings::get( 'recaptcha_enabled' ) ) {
+			return;
+		}
+
+		$key = ALS_Settings::get( 'recaptcha_key' );
+
+		if ( '' === $key ) {
+			return;
+		}
+
+		echo '<div class="g-recaptcha" data-sitekey="' . esc_attr( $key ) . '"></div>' . "\n";
+	}
+
+	/**
+	 * Verify the reCAPTCHA token when the login form is submitted.
+	 *
+	 * @param WP_User|WP_Error|null $user     Current authentication result.
+	 * @param string                $username Submitted username.
+	 * @param string                $password Submitted password.
+	 * @return WP_User|WP_Error|null
+	 */
+	public function verify_recaptcha( $user, $username, $password ) {
+		if ( ! ALS_Settings::get( 'recaptcha_enabled' ) ) {
+			return $user;
+		}
+
+		// Already blocked by something else; don't add another error.
+		if ( $user instanceof WP_Error ) {
+			return $user;
+		}
+
+		$secret = ALS_Settings::get( 'recaptcha_secret' );
+
+		if ( '' === $secret ) {
+			return $user;
+		}
+
+		$token = isset( $_POST['g-recaptcha-response'] ) ? sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ) ) : '';
+
+		if ( '' === $token ) {
+			return new WP_Error( 'als_recaptcha', esc_html( 'Silakan selesaikan verifikasi reCAPTCHA sebelum login.' ) );
+		}
+
+		$response = wp_remote_post(
+			'https://www.google.com/recaptcha/api/siteverify',
+			array(
+				'timeout' => 8,
+				'body'    => array(
+					'secret'   => $secret,
+					'response' => $token,
+					'remoteip' => $this->client_ip(),
+				),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return new WP_Error( 'als_recaptcha', esc_html( 'Verifikasi reCAPTCHA tidak tersedia saat ini.' ) );
+		}
+
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( ! is_array( $data ) || empty( $data['success'] ) ) {
+			return new WP_Error( 'als_recaptcha', esc_html( 'Verifikasi reCAPTCHA gagal. Coba lagi.' ) );
+		}
+
+		return $user;
 	}
 
 	/**

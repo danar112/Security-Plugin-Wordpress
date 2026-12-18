@@ -515,6 +515,65 @@ class ALS_Admin {
 				ALS_DB::log( 'purge', ALS_Protection::client_ip(), self::actor(), sprintf( '%d baris kedaluwarsa dibersihkan.', $removed ), 'info' );
 
 				return self::success( sprintf( '%d baris kedaluwarsa dibersihkan.', $removed ), array( 'blocks', 'blacklist', 'dashboard' ) );
+
+			case 'export_logs':
+				$format = isset( $data['export_format'] ) && is_string( $data['export_format'] ) ? sanitize_text_field( $data['export_format'] ) : 'csv';
+
+				$rows = ALS_DB::get_logs( array() );
+
+				if ( 'json' === $format ) {
+					$json   = array();
+					foreach ( $rows as $row ) {
+						$json[] = array(
+							'event'       => $row->event,
+							'severity'    => $row->severity,
+							'ip_address'  => $row->ip_address,
+							'city'        => $row->city,
+							'country'     => $row->country,
+							'username'    => $row->username,
+							'message'     => $row->message,
+							'created_at'  => $row->created_at,
+						);
+					}
+
+					$filename = 'als-logs-' . date( 'Y-m-d-H-i-s' ) . '.json';
+					$content  = json_encode( $json, JSON_PRETTY_PRINT );
+
+					return array(
+						'type'          => 'success',
+						'message'       => 'Log dieksportir dalam format JSON.',
+						'refresh'       => array(),
+						'export_data'   => $content,
+						'export_filename' => $filename,
+						'export_format' => 'json',
+					);
+				}
+
+				// Default: CSV
+				$csv   = 'event,severity,ip_address,city,country,username,message,created_at' . PHP_EOL;
+				$nl    = PHP_EOL;
+				foreach ( $rows as $row ) {
+					$csv .= '"' . esc_csv( $row->event ) . '",'
+						. '"' . esc_csv( $row->severity ) . '",'
+						. '"' . esc_csv( $row->ip_address ) . '",'
+						. '"' . esc_csv( $row->city ) . '",'
+						. '"' . esc_csv( $row->country ) . '",'
+						. '"' . esc_csv( $row->username ) . '",'
+						. '"' . esc_csv( $row->message ) . '",'
+						. '"' . esc_csv( $row->created_at ) . '"'
+						. $nl;
+				}
+
+				$filename = 'als-logs-' . date( 'Y-m-d-H-i-s' ) . '.csv';
+
+				return array(
+					'type'          => 'success',
+					'message'       => 'Log dieksportir dalam format CSV.',
+					'refresh'       => array(),
+					'export_data'   => $csv,
+					'export_filename' => $filename,
+					'export_format' => 'csv',
+				);
 		}
 
 		return self::failure( 'Aksi tidak dikenal.' );

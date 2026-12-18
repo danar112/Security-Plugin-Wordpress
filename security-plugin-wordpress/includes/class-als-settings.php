@@ -20,21 +20,36 @@ class ALS_Settings {
 	const OPTION = 'als_settings';
 
 	/**
+	 * Option name for the allowed domain (when domain_allowed is enabled).
+	 */
+	const ALLOWED_DOMAIN_OPTION = 'als_allowed_domain';
+
+	/**
 	 * Default values.
 	 *
 	 * @return array<string,mixed>
 	 */
 	public static function defaults() {
 		return array(
-			'max_attempts'    => 5,
-			'ip_max_attempts' => 20,
-			'window_minutes'  => 15,
-			'lockout_minutes' => 60,
+			'max_attempts'       => 5,
+			'ip_max_attempts'    => 20,
+			'window_minutes'     => 15,
+			'lockout_minutes'    => 60,
 			'log_retention'      => 30,
 			'notify_admin'       => 0,
 			'blocked_message'    => 'Terlalu banyak percobaan login. Akses Anda diblokir sementara.',
 			'login_slug_enabled' => 0,
 			'login_slug'         => '',
+
+			// New settings
+			'recaptcha_enabled'   => 0,
+			'recaptcha_key'       => '',
+			'recaptcha_secret'    => '',
+			'notify_success_login' => 0,
+			'geo_lookup'         => 0,
+			'webhook_url'        => '',
+			'domain_allowed'     => 0,
+			'plugin_lock_enabled' => 0,
 		);
 	}
 
@@ -85,6 +100,16 @@ class ALS_Settings {
 			'blocked_message'    => self::text( $input, 'blocked_message', $current ),
 			'login_slug_enabled' => empty( $input['login_slug_enabled'] ) ? 0 : 1,
 			'login_slug'         => self::login_slug( $input, $current ),
+
+			// New settings
+			'recaptcha_enabled'   => empty( $input['recaptcha_enabled'] ) ? 0 : 1,
+			'recaptcha_key'       => isset( $input['recaptcha_key'] ) && is_string( $input['recaptcha_key'] ) ? $input['recaptcha_key'] : '',
+			'recaptcha_secret'    => isset( $input['recaptcha_secret'] ) && is_string( $input['recaptcha_secret'] ) ? $input['recaptcha_secret'] : '',
+			'notify_success_login' => empty( $input['notify_success_login'] ) ? 0 : 1,
+			'geo_lookup'         => empty( $input['geo_lookup'] ) ? 0 : 1,
+			'webhook_url'        => isset( $input['webhook_url'] ) && is_string( $input['webhook_url'] ) ? $input['webhook_url'] : '',
+			'domain_allowed'     => empty( $input['domain_allowed'] ) ? 0 : 1,
+			'plugin_lock_enabled' => empty( $input['plugin_lock_enabled'] ) ? 0 : 1,
 		);
 
 		if ( '' === $clean['blocked_message'] ) {
@@ -94,7 +119,36 @@ class ALS_Settings {
 
 		update_option( self::OPTION, $clean );
 
+		if ( ! empty( $clean['domain_allowed'] ) && '' === get_option( self::ALLOWED_DOMAIN_OPTION, '' ) ) {
+			$current_host = parse_url( home_url(), PHP_URL_HOST );
+			if ( '' !== $current_host ) {
+				self::set_allowed_domain( $current_host );
+			}
+		}
+
 		return $clean;
+	}
+
+	/**
+	 * Get the stored allowed domain host.
+	 *
+	 * @return string
+	 */
+	public static function get_allowed_domain() {
+		return get_option( self::ALLOWED_DOMAIN_OPTION, '' );
+	}
+
+	/**
+	 * Set the allowed domain host.
+	 *
+	 * @param string $host Host name.
+	 * @return bool
+	 */
+	public static function set_allowed_domain( $host ) {
+		if ( ! is_string( $host ) ) {
+			return false;
+		}
+		return update_option( self::ALLOWED_DOMAIN_OPTION, trim( $host ) );
 	}
 
 	/**

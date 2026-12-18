@@ -3,7 +3,7 @@
  * Plugin Name:       Security Plugin WordPress
  * Plugin URI:        https://github.com/danar112/Security-Plugin-Wordpress
  * Description:       Perlindungan login berlapis: pembatas percobaan, lockout otomatis, blacklist &amp; whitelist IP, URL login kustom, dan log aktivitas dengan dasbor yang rapi.
- * Version:           1.3.1
+ * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Danar Mubarak
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ALS_VERSION', '1.3.1' );
+define( 'ALS_VERSION', '1.5.0' );
 define( 'ALS_FILE', __FILE__ );
 define( 'ALS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALS_URL', plugin_dir_url( __FILE__ ) );
@@ -50,6 +50,17 @@ function als_bootstrap() {
 
 	new ALS_Protection();
 	new ALS_Login_Slug();
+
+	// Domain protection
+	$domain_allowed = ALS_Settings::get( 'domain_allowed' );
+	if ( ! empty( $domain_allowed ) ) {
+		$allowed = get_option( 'als_allowed_domain' );
+		$current_host = parse_url( home_url(), PHP_URL_HOST );
+		if ( '' !== $allowed && $allowed !== $current_host ) {
+			ALS_DB::deactivate();
+			wp_safe_redirect( admin_url( 'admin.php?page=plugins.php&page_status=all&_wpnonce=' . wp_create_nonce( 'als_notice_throttle' ) ), 302 );
+		}
+	}
 
 	if ( is_admin() ) {
 		ALS_Admin::init();

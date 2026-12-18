@@ -30,6 +30,9 @@ interface PanelResponseData {
 	stats?: Record<string, string>;
 	panels?: Record<string, string>;
 	dashboard?: string;
+	export_data?: string;
+	export_filename?: string;
+	export_format?: string;
 }
 
 interface AlsJsonResponse {
@@ -400,10 +403,30 @@ type PanelParams = Record<string, string | number | undefined>;
 			button.disabled = true;
 		}
 
+		// Check if this is an export request
+		const isExport = form && form.querySelector('input[name="als_action"]') !== null && (form.querySelector('input[name="als_action"]') as HTMLInputElement).value === 'export_logs';
+		const exportFormat = isExport && (form.querySelector('input[name="export_format"]') as HTMLInputElement) !== null ? (form.querySelector('input[name="export_format"]') as HTMLInputElement).value : 'csv';
+
 		request(body)
 			.then(function (data) {
 				applyResult(data);
-				toast(data.message || '', data.type);
+
+				// Handle export download
+				if (isExport && data.type === 'success' && data.export_data && data.export_filename) {
+					const mimeType = exportFormat === 'json' ? 'application/json' : 'text/csv';
+					const blob = new Blob([data.export_data], { type: mimeType });
+					const url = URL.createObjectURL(blob);
+					const link = document.createElement('a');
+					link.href = url;
+					link.download = data.export_filename;
+					document.body.appendChild(link);
+					link.click();
+					document.body.removeChild(link);
+					URL.revokeObjectURL(url);
+					// Don't show toast for export
+				} else {
+					toast(data.message || '', data.type);
+				}
 			})
 			.catch(function (error: unknown) {
 				toast(error instanceof Error ? error.message : i18n.error, 'error');

@@ -4,6 +4,21 @@ Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
 tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
 
+## [1.5.0] - 2026-12-18
+
+### Fitur
+
+- Tambah ekspor log ke CSV/JSON via AJAX dengan download otomatis di dasbor
+- Integrasi reCAPTCHA v2 pada formulir login (site key + secret key + verifikasi server-side)
+- Geolokasi IP otomatis via ip-api.com (country/city) saat geo_lookup diaktifkan
+- Notifikasi email admin saat login berhasil (notify_success_login dengan throttle)
+- Webhook notifikasi (webhook_url) untuk kejadian kritis (login gagal/sukses, blokir, blacklist)
+- Perlindungan domain (domain_allowed + allowed_domain) mencegah aktivasi di host salah
+- Kunci plugin (plugin_lock_enabled) mencegah non-aktifan via UI
+- Tambah kolom country/city di tabel logs untuk mendukung geolokasi
+- Perbaiki verifikasi slug login dan penanganan error reCAPTCHA
+- Update UI settings.php dengan field-field baru
+
 ## [1.3.1] - 2026-12-18
 
 ### Perbaikan

@@ -58,6 +58,14 @@ $als_levels = array(
 	</form>
 </div>
 
+<!-- Export Logs Button -->
+<form method="post" action="" class="als-export-form" data-als-form style="margin-top: 10px;">
+	<?php ALS_Admin::form_fields( 'export_logs', 'logs' ); ?>
+	<input type="hidden" name="export_format" value="csv">
+	<button type="submit" class="als-btn als-btn--export">
+		<span class="dashicons dashicons-download" aria-hidden="true"></span> Ekspor Log
+	</button>
+</form>
 <?php if ( empty( $data['rows'] ) ) : ?>
 	<div class="als-empty-state">
 		<span class="dashicons dashicons-list-view" aria-hidden="true"></span>

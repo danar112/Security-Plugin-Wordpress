@@ -273,6 +273,79 @@ class ALS_Protection {
 		ALS_DB::record_attempt( $ip, $username, 'success' );
 		ALS_DB::clear_failures( $ip, $username );
 		ALS_DB::log( 'login_success', $ip, $username, 'Login berhasil.', 'info' );
+
+		if ( ALS_Settings::get( 'notify_success_login' ) ) {
+			$this->notify_success( $ip, $username );
+		}
+	}
+
+	/**
+	 * Email the site admin about a successful login, at most once per hour.
+	 *
+	 * @param string $ip       Client IP.
+	 * @param string $username Username.
+	 * @return void
+	 */
+	private function notify_success( $ip, $username ) {
+		if ( get_transient( 'als_notify_success_throttle' ) ) {
+			return;
+		}
+
+		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$to   = get_option( 'admin_email' );
+
+		if ( ! is_email( $to ) ) {
+			return;
+		}
+
+		set_transient( 'als_notify_success_throttle', 1, HOUR_IN_SECONDS );
+
+		$subject = sprintf( '[%s] Login berhasil: %s', $site, $username ? $username : $ip );
+		$body    = sprintf(
+			"Login berhasil.\n\nIP: %s\nUsername: %s\n\nKelola percobaan di %s",
+			$ip,
+			$username ? $username : '-',
+			admin_url( 'admin.php?page=als-dashboard&als_tab=blocks' )
+		);
+
+		wp_mail( $to, $subject, $body );
+	}
+
+	/**
+	 * Send a JSON payload to the configured webhook, if any.
+	 *
+	 * @param string $event Event key.
+	 * @param array  $data  Extra data.
+	 * @return void
+	 */
+	public static function notify_webhook( $event, $data = array() ) {
+		$webhook_url = ALS_Settings::get( 'webhook_url' );
+
+		if ( empty( $webhook_url ) || ! is_string( $webhook_url ) ) {
+			return;
+		}
+
+		$payload = array(
+			'timestamp' => gmdate( 'c' ),
+			'event'     => $event,
+			'data'      => $data,
+		);
+
+		$args = array(
+			'timeout' => 5,
+			'headers' => array(
+				'Content-Type' => 'application/json',
+			),
+		);
+
+		$response = wp_remote_post(
+			$webhook_url,
+			array_merge( $args, array( 'body' => wp_json_encode( $payload ) ) )
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return;
+		}
 	}
 
 	/**

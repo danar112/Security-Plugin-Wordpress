@@ -142,6 +142,109 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</section>
 
+	<section class="als-box">
+		<header class="als-box__head">
+			<div>
+				<h3>reCAPTCHA Login</h3>
+				<p class="als-box__sub">Tambahkan verifikasi reCAPTCHA pada formulir login untuk mencegah bot.</p>
+			</div>
+			<span class="als-badge als-badge--info">Anti-bot</span>
+		</header>
+
+		<div class="als-field-grid">
+			<div class="als-field">
+				<span class="als-field__label">Aktifkan reCAPTCHA</span>
+				<label class="als-toggle" for="als-set-recaptcha-enabled">
+					<input id="als-set-recaptcha-enabled" type="checkbox" name="recaptcha_enabled" value="1" <?php checked( 1, (int) $settings['recaptcha_enabled'] ); ?>>
+					<span class="als-toggle__track" aria-hidden="true"></span>
+					<span class="als-toggle__text">Tampilkan verifikasi reCAPTCHA di formulir login</span>
+				</label>
+				<p class="als-help">Butuh Site key dan Secret key dari <a href="https://www.google.com/recaptcha/admin/create" target="_blank" rel="noopener noreferrer">Google reCAPTCHA admin console</a>.</p>
+			</div>
+		</div>
+
+		<div class="als-field-grid">
+			<div class="als-field">
+				<label for="als-set-recaptcha-key">Site key</label>
+				<input id="als-set-recaptcha-key" type="text" name="recaptcha_key" value="<?php echo esc_attr( $settings['recaptcha_key'] ); ?>" placeholder="Site key reCAPTCHA">
+				<p class="als-help">Kunci publik untuk widget reCAPTCHA.</p>
+			</div>
+			<div class="als-field">
+				<label for="als-set-recaptcha-secret">Secret key</label>
+				<input id="als-set-recaptcha-secret" type="password" name="recaptcha_secret" value="<?php echo esc_attr( $settings['recaptcha_secret'] ); ?>" placeholder="Secret key reCAPTCHA">
+				<p class="als-help">Kunci rahasia untuk verifikasi token server-side.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="als-box">
+		<header class="als-box__head">
+			<div>
+				<h3>Notifikasi &amp; Geolokasi</h3>
+				<p class="als-box__sub">Email dan lokasi untuk kepentingan keamanan.</p>
+			</div>
+			<span class="als-badge als-badge--info">Notifikasi</span>
+		</header>
+
+		<div class="als-field-grid">
+			<div class="als-field">
+				<span class="als-field__label">Email saat login berhasil</span>
+				<label class="als-toggle" for="als-set-notify-success-login">
+					<input id="als-set-notify-success-login" type="checkbox" name="notify_success_login" value="1" <?php checked( 1, (int) $settings['notify_success_login'] ); ?>>
+					<span class="als-toggle__track" aria-hidden="true"></span>
+					<span class="als-toggle__text">Kirim email setiap kali ada login berhasil</span>
+				</label>
+				<p class="als-help">Maksimal satu email per jam agar kotak masuk tidak dibanjiri.</p>
+			</div>
+			<div class="als-field">
+				<span class="als-field__label">Geolokasi IP</span>
+				<label class="als-toggle" for="als-set-geo-lookup">
+					<input id="als-set-geo-lookup" type="checkbox" name="geo_lookup" value="1" <?php checked( 1, (int) $settings['geo_lookup'] ); ?>>
+					<span class="als-toggle__track" aria-hidden="true"></span>
+					<span class="als-toggle__text">Ambil negara/kota dari IP pengguna saat log aktivitas</span>
+				</label>
+				<p class="als-help">Menggunakan layanan publik ip-api.com. Data lokasi ditambahkan ke log aktivitas.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="als-box">
+		<header class="als-box__head">
+			<div>
+				<h3>Webhook &amp; Proteksi Domain</h3>
+				<p class="als-box__sub">Integrasi eksternal dan pembatasan domain aktif.</p>
+			</div>
+			<span class="als-badge als-badge--info">Integrasi</span>
+		</header>
+
+		<div class="als-field">
+			<label for="als-set-webhook">Webhook URL</label>
+			<input id="als-set-webhook" type="url" name="webhook_url" value="<?php echo esc_attr( $settings['webhook_url'] ); ?>" placeholder="https://hook.us2.make.com/xxx">
+			<p class="als-help">Diteruskan saat ada lockout baru atau login gagal berulang.</p>
+		</div>
+
+		<div class="als-field-grid">
+			<div class="als-field">
+				<span class="als-field__label">Proteksi domain</span>
+				<label class="als-toggle" for="als-set-domain-allowed">
+					<input id="als-set-domain-allowed" type="checkbox" name="domain_allowed" value="1" <?php checked( 1, (int) $settings['domain_allowed'] ); ?>>
+					<span class="als-toggle__track" aria-hidden="true"></span>
+					<span class="als-toggle__text">Hanya izinkan plugin aktif pada domain saat ini</span>
+				</label>
+				<p class="als-help">Saat aktif, plugin akan menonaktifkan diri jika dipindah ke domain lain.</p>
+			</div>
+			<div class="als-field">
+				<span class="als-field__label">Plugin lock</span>
+				<label class="als-toggle" for="als-set-plugin-lock">
+					<input id="als-set-plugin-lock" type="checkbox" name="plugin_lock_enabled" value="1" <?php checked( 1, (int) $settings['plugin_lock_enabled'] ); ?>>
+					<span class="als-toggle__track" aria-hidden="true"></span>
+					<span class="als-toggle__text">Tegakan plugin tetap aktif saat ada lockout aktif</span>
+				</label>
+				<p class="als-help">Mencegah plugin di-deactivate/di-delete sementara ada IP yang terkunci.</p>
+			</div>
+		</div>
+	</section>
+
 	<div class="als-form-card__foot als-form-card__foot--sticky">
 		<button type="submit" class="als-btn als-btn--primary als-btn--large">
 			<span class="dashicons dashicons-saved" aria-hidden="true"></span> Simpan pengaturan
