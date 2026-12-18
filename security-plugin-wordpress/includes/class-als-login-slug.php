@@ -228,7 +228,7 @@ class ALS_Login_Slug {
 				'body'    => array(
 					'secret'   => $secret,
 					'response' => $token,
-					'remoteip' => $this->client_ip(),
+					'remoteip' => ALS_Protection::client_ip(),
 				),
 			)
 		);

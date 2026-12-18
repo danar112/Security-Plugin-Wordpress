@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,9 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.6.1 =
+* Perbaikan: use static ALS_Protection::client_ip() instead of non-existent instance method for reCAPTCHA webhook payload
 
 = 1.6.0 =
 * Fitur: Perbaiki esc_csv di class-als-db.php (static method)

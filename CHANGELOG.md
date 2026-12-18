@@ -4,6 +4,12 @@ Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
 tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
 
+## [1.6.1] - 2026-12-18
+
+### Perbaikan
+
+- use static ALS_Protection::client_ip() instead of non-existent instance method for reCAPTCHA webhook payload
+
 ## [1.6.0] - 2026-12-18
 
 ### Fitur
