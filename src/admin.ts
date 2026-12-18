@@ -61,6 +61,7 @@ type PanelParams = Record<string, string | number | undefined>;
 	const modalConfirm = modal ? modal.querySelector<HTMLButtonElement>('[data-als-modal-confirm]') : null;
 	let pendingConfirm: (() => void) | null = null;
 	let searchTimer: number | undefined;
+	const panelRequests: Record<string, number> = {};
 	const slugInput = document.querySelector<HTMLInputElement>('[data-als-slug-input]');
 	const slugPreview = document.querySelector<HTMLAnchorElement>('[data-als-slug-preview]');
 
@@ -275,6 +276,8 @@ type PanelParams = Record<string, string | number | undefined>;
 			return Promise.resolve();
 		}
 
+		window.clearTimeout(searchTimer);
+
 		const params = panelParams(panel);
 
 		Object.keys(extra || {}).forEach(function (key) {
@@ -300,11 +303,17 @@ type PanelParams = Record<string, string | number | undefined>;
 		const focusedInput = section.querySelector<HTMLInputElement>('[data-als-search] input[name="q"]');
 		const keepFocus = !!focusedInput && document.activeElement === focusedInput;
 		const caret = keepFocus ? focusedInput!.selectionStart : null;
+		const requestId = (panelRequests[panel] || 0) + 1;
 
+		panelRequests[panel] = requestId;
 		section.classList.add('is-loading');
 
 		return request(body)
 			.then(function (data) {
+				if (panelRequests[panel] !== requestId) {
+					return;
+				}
+
 				if (typeof data.html === 'string') {
 					section.innerHTML = data.html;
 				}
@@ -323,10 +332,14 @@ type PanelParams = Record<string, string | number | undefined>;
 				}
 			})
 			.catch(function (error: unknown) {
-				toast(error instanceof Error ? error.message : i18n.error, 'error');
+				if (panelRequests[panel] === requestId) {
+					toast(error instanceof Error ? error.message : i18n.error, 'error');
+				}
 			})
 			.finally(function () {
-				section.classList.remove('is-loading');
+				if (panelRequests[panel] === requestId) {
+					section.classList.remove('is-loading');
+				}
 			});
 	}
 

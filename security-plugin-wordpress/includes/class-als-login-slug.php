@@ -175,6 +175,14 @@ class ALS_Login_Slug {
 			return 'URL login tidak boleh diawali atau diakhiri tanda hubung.';
 		}
 
+		// Check the normalized value so repeated hyphens cannot bypass the
+		// reserved and existing-content checks before saving.
+		$slug = self::normalize( $slug );
+
+		if ( '' === $slug || strlen( $slug ) < 3 ) {
+			return 'URL login kustom minimal 3 karakter.';
+		}
+
 		if ( 0 === strpos( $slug, 'wp-' ) ) {
 			return 'URL login tidak boleh diawali "wp-".';
 		}

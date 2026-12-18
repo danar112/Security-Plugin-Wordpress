@@ -21,6 +21,7 @@ foreach ( array( 'attempts', 'blacklist', 'whitelist', 'logs' ) as $als_table ) 
 delete_option( 'als_settings' );
 delete_option( 'als_db_version' );
 delete_transient( 'als_notify_throttle' );
+delete_site_transient( 'als_github_release' );
 
 $wpdb->query(
 	$wpdb->prepare(

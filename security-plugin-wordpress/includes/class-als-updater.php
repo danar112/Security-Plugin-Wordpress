@@ -281,6 +281,10 @@ class ALS_Updater {
 		$package = self::package_url( $release );
 		$body    = isset( $release['body'] ) ? (string) $release['body'] : '';
 
+		if ( '' === $package ) {
+			return $result;
+		}
+
 		return (object) array(
 			'name'           => 'Security Plugin WordPress',
 			'slug'           => self::SLUG,

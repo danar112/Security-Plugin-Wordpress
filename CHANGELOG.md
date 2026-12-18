@@ -4,6 +4,15 @@ Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
 tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
 
+## [1.3.1] - 2026-12-18
+
+### Perbaikan
+
+- Normalisasi slug sebelum pengecekan URL terpakai agar varian tanda hubung ganda tidak menabrak halaman yang sudah ada.
+- Buka blokir satu akun tidak lagi ikut menghapus blokir seluruh IP, dan cache blacklist dibersihkan setelah pembersihan data.
+- Modal detail plugin tidak menawarkan tautan unduhan saat aset rilis tidak valid, serta cache updater dibersihkan saat uninstall.
+- Pencarian panel admin membatalkan timer tertunda dan mengabaikan respons lama agar data tidak tertimpa.
+
 ## [1.3.0] - 2026-12-18
 
 ### Fitur

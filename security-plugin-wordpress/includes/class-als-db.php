@@ -505,12 +505,6 @@ class ALS_DB {
 					$username
 				)
 			);
-			$wpdb->query(
-				$wpdb->prepare(
-					"DELETE FROM {$table} WHERE ip_address = %s AND status = 'blocked'",
-					$ip
-				)
-			);
 
 			return;
 		}
@@ -1145,6 +1139,8 @@ class ALS_DB {
 				$now
 			)
 		);
+
+		self::$blacklist_cache = array();
 	}
 
 	/**
@@ -1173,6 +1169,8 @@ class ALS_DB {
 				$now
 			)
 		);
+
+		self::$blacklist_cache = array();
 
 		return $removed;
 	}

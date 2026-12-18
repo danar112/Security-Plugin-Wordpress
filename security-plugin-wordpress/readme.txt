@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,12 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.3.1 =
+* Perbaikan: Normalisasi slug sebelum pengecekan URL terpakai agar varian tanda hubung ganda tidak menabrak halaman yang sudah ada.
+* Perbaikan: Buka blokir satu akun tidak lagi ikut menghapus blokir seluruh IP, dan cache blacklist dibersihkan setelah pembersihan data.
+* Perbaikan: Modal detail plugin tidak menawarkan tautan unduhan saat aset rilis tidak valid, serta cache updater dibersihkan saat uninstall.
+* Perbaikan: Pencarian panel admin membatalkan timer tertunda dan mengabaikan respons lama agar data tidak tertimpa.
 
 = 1.3.0 =
 * Fitur: Tambahkan pemeriksa update otomatis via GitHub Releases dengan notifikasi di halaman Plugins dan dasbor plugin.
