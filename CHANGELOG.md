@@ -4,6 +4,14 @@ Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
 tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
 
+## [1.3.0] - 2026-12-18
+
+### Fitur
+
+- Tambahkan pemeriksa update otomatis via GitHub Releases dengan notifikasi di halaman Plugins dan dasbor plugin.
+- Tambahkan workflow GitHub Actions untuk membangun ZIP plugin dan membuat release otomatis.
+- Migrasikan skrip admin ke TypeScript dengan build tsc dan verifikasi tipe di CI.
+
 ## [1.2.2] - 2026-12-18
 
 ### Perubahan

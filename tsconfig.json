@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "lib": ["ES2018", "DOM", "DOM.Iterable"],
+    "module": "none",
+    "rootDir": "src",
+    "outDir": "security-plugin-wordpress/assets/js",
+    "strict": true,
+    "noEmitOnError": true,
+    "removeComments": false,
+    "types": []
+  },
+  "include": ["src/**/*.ts"]
+}

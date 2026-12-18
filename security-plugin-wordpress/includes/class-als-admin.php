@@ -280,6 +280,20 @@ class ALS_Admin {
 	 * @return void
 	 */
 	public static function notices() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		if ( $screen && 'toplevel_page_' . self::SLUG === $screen->id ) {
+			$update = ALS_Updater::available_update();
+
+			if ( $update ) {
+				printf(
+					'<div class="notice notice-warning"><p><strong>Pembaruan tersedia:</strong> Security Plugin WordPress versi %1$s sudah dirilis. <a href="%2$s">Buka halaman Plugins untuk memperbarui</a>.</p></div>',
+					esc_html( $update['version'] ),
+					esc_url( admin_url( 'plugins.php' ) )
+				);
+			}
+		}
+
 		$key    = 'als_notice_' . get_current_user_id();
 		$notice = get_transient( $key );
 

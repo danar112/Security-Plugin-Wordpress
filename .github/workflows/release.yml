@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build admin script
+        run: npm run build
+
+      - name: Verify built script is committed
+        run: |
+          if ! git diff --quiet -- security-plugin-wordpress/assets/js/admin.js; then
+            echo "assets/js/admin.js tidak sinkron dengan src/admin.ts. Jalankan npm run build lalu commit."
+            git diff -- security-plugin-wordpress/assets/js/admin.js
+            exit 1
+          fi
+
+      - name: Read plugin version
+        id: version
+        run: |
+          VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' security-plugin-wordpress/security-plugin-wordpress.php | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "Versi plugin tidak ditemukan di header plugin." >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check existing release
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build plugin ZIP
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          rm -rf build dist
+          mkdir -p build dist
+          cp -a security-plugin-wordpress build/
+          (cd build && zip -qr ../dist/security-plugin-wordpress.zip security-plugin-wordpress)
+
+      - name: Extract release notes
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "Rilis $VERSION" > release-notes.md
+          fi
+
+      - name: Create GitHub release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" dist/security-plugin-wordpress.zip \
+            --repo "${{ github.repository }}" \
+            --title "${{ steps.version.outputs.version }}" \
+            --notes-file release-notes.md

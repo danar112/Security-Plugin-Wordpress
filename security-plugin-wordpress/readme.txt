@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,11 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.3.0 =
+* Fitur: Tambahkan pemeriksa update otomatis via GitHub Releases dengan notifikasi di halaman Plugins dan dasbor plugin.
+* Fitur: Tambahkan workflow GitHub Actions untuk membangun ZIP plugin dan membuat release otomatis.
+* Fitur: Migrasikan skrip admin ke TypeScript dengan build tsc dan verifikasi tipe di CI.
 
 = 1.2.2 =
 * Perubahan: Tambahkan git hook dan skrip yang otomatis menaikkan versi plugin serta memperbarui CHANGELOG.md, readme.txt, header plugin, dan README.md pada setiap commit.
