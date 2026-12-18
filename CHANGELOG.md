@@ -4,6 +4,15 @@ Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
 tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
 
+## [1.5.1] - 2026-12-18
+
+### Perbaikan
+
+- Hapus link 'Situs pengembang' di plugin row meta, simpan 'Repositori GitHub'
+- Footer dasbor: 'Danar Mubarak' jadi teks biasa, 'danar.id' tetap link
+- Tambah filter admin_footer untuk mengganti teks default WordPress 'Thank you for creating with WordPress.Version 7.2'
+- Tambah pengecekan plugin_lock_enabled pada deaktivasi agar tidak bisa dinonaktifkan jika aktif
+
 ## [1.5.0] - 2026-12-18
 
 ### Fitur

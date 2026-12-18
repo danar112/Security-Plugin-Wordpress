@@ -166,6 +166,13 @@ class ALS_DB {
 	 * @return void
 	 */
 	public static function deactivate() {
+		if ( ALS_Settings::get( 'plugin_lock_enabled' ) ) {
+			add_action( 'admin_notices', function() {
+				echo '<div class="notice notice-warning"><p>Plugin lock aktif. Deaktivasi tidak dipermitted.</p></div>';
+			});
+			return;
+		}
+
 		wp_clear_scheduled_hook( 'als_daily_cleanup' );
 	}
 

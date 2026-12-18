@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,12 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.5.1 =
+* Perbaikan: Hapus link 'Situs pengembang' di plugin row meta, simpan 'Repositori GitHub'
+* Perbaikan: Footer dasbor: 'Danar Mubarak' jadi teks biasa, 'danar.id' tetap link
+* Perbaikan: Tambah filter admin_footer untuk mengganti teks default WordPress 'Thank you for creating with WordPress.Version 7.2'
+* Perbaikan: Tambah pengecekan plugin_lock_enabled pada deaktivasi agar tidak bisa dinonaktifkan jika aktif
 
 = 1.5.0 =
 * Fitur: Tambah ekspor log ke CSV/JSON via AJAX dengan download otomatis di dasbor

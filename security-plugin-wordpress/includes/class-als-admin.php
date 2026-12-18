@@ -101,7 +101,6 @@ class ALS_Admin {
 			return $links;
 		}
 
-		$links[] = '<a href="https://danar.id" target="_blank" rel="noopener noreferrer">Situs pengembang</a>';
 		$links[] = '<a href="https://github.com/danar112/Security-Plugin-Wordpress" target="_blank" rel="noopener noreferrer">Repositori GitHub</a>';
 
 		return $links;

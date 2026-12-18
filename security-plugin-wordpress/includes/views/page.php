@@ -97,7 +97,7 @@ $settings     = ALS_Settings::all();
 		<p>
 			<strong>Security Plugin WordPress</strong>
 			<span class="als-footer__sep" aria-hidden="true">·</span>
-			Dibuat oleh <a href="https://danar.id" target="_blank" rel="noopener noreferrer">Danar Mubarak</a>
+			Dibuat oleh Danar Mubarak
 			<span class="als-footer__sep" aria-hidden="true">·</span>
 			<a href="https://danar.id" target="_blank" rel="noopener noreferrer">danar.id</a>
 		</p>
