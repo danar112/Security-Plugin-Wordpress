@@ -1,5 +1,5 @@
 === Security Plugin WordPress ===
-Contributors: danar112
+Contributors: danar112 [danar.id]
 Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
