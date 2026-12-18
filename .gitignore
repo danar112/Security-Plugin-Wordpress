@@ -18,6 +18,7 @@ vendor/
 
 # Local AI skills (installed with `npx skills add`, never committed)
 .agents/
+skills-lock.json
 .claude/skills/
 .codex/skills/
 .cursor/skills/
