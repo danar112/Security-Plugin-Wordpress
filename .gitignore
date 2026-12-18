@@ -15,3 +15,11 @@ vendor/
 # Local environment files
 .env
 .env.*
+
+# Local AI skills (installed with `npx skills add`, never committed)
+.agents/
+.claude/skills/
+.codex/skills/
+.cursor/skills/
+.opencode/skills/
+skills/

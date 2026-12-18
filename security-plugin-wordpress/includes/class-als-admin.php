@@ -374,10 +374,13 @@ class ALS_Admin {
 					return self::failure( 'Alamat IP tidak valid.' );
 				}
 
-				$removed_blacklist = ALS_DB::is_blacklisted( $ip ) && ALS_DB::delete_blacklist_ip( $ip );
+				if ( ! ALS_DB::add_whitelist( $ip, $label, self::actor() ) ) {
+					return self::failure( 'IP ' . $ip . ' gagal ditambahkan ke whitelist.' );
+				}
 
-				ALS_DB::add_whitelist( $ip, $label, self::actor() );
 				ALS_DB::log( 'whitelist_add', $ip, '', 'IP ditambahkan ke whitelist.', 'info' );
+
+				$removed_blacklist = ALS_DB::delete_blacklist_ip( $ip );
 
 				$message = 'IP ' . $ip . ' ditambahkan ke whitelist.';
 
@@ -399,10 +402,13 @@ class ALS_Admin {
 					return self::success( 'IP Anda (' . $ip . ') sudah ada di whitelist.', array( 'whitelist' ) );
 				}
 
-				$removed_blacklist = ALS_DB::is_blacklisted( $ip ) && ALS_DB::delete_blacklist_ip( $ip );
+				if ( ! ALS_DB::add_whitelist( $ip, 'Ditambahkan dari dasbor', self::actor() ) ) {
+					return self::failure( 'IP Anda (' . $ip . ') gagal ditambahkan ke whitelist.' );
+				}
 
-				ALS_DB::add_whitelist( $ip, 'Ditambahkan dari dasbor', self::actor() );
 				ALS_DB::log( 'whitelist_add', $ip, self::actor(), 'IP admin ditambahkan ke whitelist.', 'info' );
+
+				$removed_blacklist = ALS_DB::delete_blacklist_ip( $ip );
 
 				$message = 'IP Anda (' . $ip . ') ditambahkan ke whitelist.';
 
@@ -735,7 +741,7 @@ class ALS_Admin {
 		if ( $page > 1 ) {
 			printf(
 				'<a class="als-pager__item als-pager__arrow" href="%s" data-als-page="%s" data-page="%d" rel="prev"><span aria-hidden="true">‹</span> Sebelumnya</a>',
-				esc_url( self::panel_url( $panel, $args + array( 'page' => $page - 1 ) ) ),
+				esc_url( self::panel_url( $panel, array_merge( $args, array( 'page' => $page - 1 ) ) ) ),
 				esc_attr( $panel ),
 				(int) ( $page - 1 )
 			);
@@ -756,7 +762,7 @@ class ALS_Admin {
 			} else {
 				printf(
 					'<a class="als-pager__item" href="%s" data-als-page="%s" data-page="%d">%s</a>',
-					esc_url( self::panel_url( $panel, $args + array( 'page' => $mark ) ) ),
+					esc_url( self::panel_url( $panel, array_merge( $args, array( 'page' => $mark ) ) ) ),
 					esc_attr( $panel ),
 					(int) $mark,
 					esc_html( number_format_i18n( $mark ) )
@@ -769,7 +775,7 @@ class ALS_Admin {
 		if ( $page < $pages ) {
 			printf(
 				'<a class="als-pager__item als-pager__arrow" href="%s" data-als-page="%s" data-page="%d" rel="next">Berikutnya <span aria-hidden="true">›</span></a>',
-				esc_url( self::panel_url( $panel, $args + array( 'page' => $page + 1 ) ) ),
+				esc_url( self::panel_url( $panel, array_merge( $args, array( 'page' => $page + 1 ) ) ) ),
 				esc_attr( $panel ),
 				(int) ( $page + 1 )
 			);

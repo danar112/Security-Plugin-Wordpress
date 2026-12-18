@@ -793,6 +793,7 @@ class ALS_DB {
 		global $wpdb;
 
 		$table = self::table( 'whitelist' );
+		$label = substr( (string) $label, 0, 191 );
 
 		$result = $wpdb->query(
 			$wpdb->prepare(
