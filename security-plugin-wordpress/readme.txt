@@ -4,7 +4,7 @@ Tags: security, login, brute force, lockout, firewall, login url
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,10 @@ IP diambil dari `REMOTE_ADDR` agar tidak bisa dipalsukan. Jika situs Anda memaka
 Menghapus plugin melalui layar Plugin akan menghapus keempat tabel, opsi pengaturan, dan jadwal pembersihan.
 
 == Changelog ==
+
+= 1.2.2 =
+* Perubahan: Tambahkan git hook dan skrip yang otomatis menaikkan versi plugin serta memperbarui CHANGELOG.md, readme.txt, header plugin, dan README.md pada setiap commit.
+* Perubahan: Tambahkan validasi format Conventional Commits dan pemetaan versi otomatis untuk setiap commit.
 
 = 1.2.1 =
 * Perbaikan: pembersihan otomatis tidak lagi menghapus baris yang masih menopang blokir aktif ketika durasi lockout lebih panjang daripada retensi log.

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Cegah pemanggilan berulang saat hook meng-amend commit.
+if [[ "${ALS_CHANGELOG_AMENDING:-0}" == "1" ]]; then
+	exit 0
+fi
+
+ROOT="$(git rev-parse --show-toplevel)"
+MSG_FILE="$(mktemp)"
+trap 'rm -f "$MSG_FILE"' EXIT
+
+git -C "$ROOT" log -1 --format=%B > "$MSG_FILE"
+php "$ROOT/scripts/update-changelog.php" "$MSG_FILE"
+
+git -C "$ROOT" add \
+	CHANGELOG.md \
+	README.md \
+	security-plugin-wordpress/readme.txt \
+	security-plugin-wordpress/security-plugin-wordpress.php
+
+if ! git -C "$ROOT" diff --cached --quiet; then
+	ALS_CHANGELOG_AMENDING=1 git -C "$ROOT" commit --amend --no-edit --no-verify >/dev/null
+fi

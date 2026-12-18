@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+MSG_FILE="${1:-}"
+
+if [[ -z "$MSG_FILE" ]]; then
+	echo "Pemakaian: githooks/commit-msg <file-pesan-commit>" >&2
+	exit 1
+fi
+
+# Validasi format Conventional Commits sebelum commit dibuat.
+php "$ROOT/scripts/update-changelog.php" --validate "$MSG_FILE"

@@ -4,6 +4,13 @@ Semua perubahan penting pada plugin ini dicatat di sini. Versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/) dan riwayat lengkap juga
 tersedia di `security-plugin-wordpress/readme.txt` untuk WordPress.org.
 
+## [1.2.2] - 2026-12-18
+
+### Perubahan
+
+- Tambahkan git hook dan skrip yang otomatis menaikkan versi plugin serta memperbarui CHANGELOG.md, readme.txt, header plugin, dan README.md pada setiap commit.
+- Tambahkan validasi format Conventional Commits dan pemetaan versi otomatis untuk setiap commit.
+
 ## [1.2.1]
 
 ### Perbaikan
